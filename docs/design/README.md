@@ -46,6 +46,7 @@ Rebecca were research targets; since 1.3.0 all three are supported (see the
 | [LIVE-POLLING-AUDIT.md](LIVE-POLLING-AUDIT.md) | Audit of the live status refresh contract across panels. |
 | [PGCLOCK-AUDIT.md](PGCLOCK-AUDIT.md) | 1.3.0: read-only audit of the third-party PGClock template as a secondary reference. Nothing derived; `PROVENANCE.md` unchanged. |
 | [MULTIPANEL-CHECKPOINT-PLAN.md](MULTIPANEL-CHECKPOINT-PLAN.md) | Repository-state audit and commit plan for the multi-panel work. |
+| [PANEL-OPENVPN-IDONT-OVIRA-DECISIONS.md](PANEL-OPENVPN-IDONT-OVIRA-DECISIONS.md) | 1.5.0: what ov-panel, IDONT-PANEL and Ovira expose, and what the adapter, installer and runtime do with it. |
 
 ## Installer
 

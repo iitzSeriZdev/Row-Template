@@ -54,7 +54,9 @@ The installer and manager live under `installer/` (a bootstrap `install.sh`, the
 ### Linting shell scripts
 
 `npm run lint:sh` runs [ShellCheck](https://www.shellcheck.net/) over every
-tracked shell script and fails on any error. Install it once:
+tracked shell script and every untracked script git does not ignore (so a new
+adapter is linted before it is committed), and fails on any error. Install it
+once:
 
 ```bash
 sudo apt install shellcheck    # Debian / Ubuntu

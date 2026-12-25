@@ -283,6 +283,38 @@ export const TEMPLATES = {
       ['src/templates/notebook/rtl.css', 'templates/notebook/rtl.css'],
     ],
   },
+  /* 1.5.0: the two designs added with the visual refresh. Superr is warm paper
+     with a marker accent; Dot is the grey/white/red capsule style. */
+  superr: {
+    id: 'superr',
+    name: 'Superr',
+    order: 18,
+    available: true,
+    emitDataTemplate: true,
+    layout: true,
+    styles: [
+      ['src/templates/superr/tokens.css', 'templates/superr/tokens.css'],
+      ['src/templates/superr/base.css', 'templates/superr/base.css'],
+      ['src/templates/superr/layout.css', 'templates/superr/layout.css'],
+      ['src/templates/superr/components.css', 'templates/superr/components.css'],
+      ['src/templates/superr/rtl.css', 'templates/superr/rtl.css'],
+    ],
+  },
+  dot: {
+    id: 'dot',
+    name: 'Dot',
+    order: 19,
+    available: true,
+    emitDataTemplate: true,
+    layout: true,
+    styles: [
+      ['src/templates/dot/tokens.css', 'templates/dot/tokens.css'],
+      ['src/templates/dot/base.css', 'templates/dot/base.css'],
+      ['src/templates/dot/layout.css', 'templates/dot/layout.css'],
+      ['src/templates/dot/components.css', 'templates/dot/components.css'],
+      ['src/templates/dot/rtl.css', 'templates/dot/rtl.css'],
+    ],
+  },
 };
 
 /* Tier defaults.

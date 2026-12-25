@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Capture real preview screenshots for the seventeen core templates.
+ * Capture real preview screenshots for every core template in the registry.
  *
  * ARCHITECTURE
  *   The previews come from the project's OWN fixture preview server — the one the
@@ -37,11 +37,11 @@
  *   day differs from the last one even though nothing in the product changed.
  *   See REFERENCE_UNIX below for how the instant was derived.
  *
- *   All seventeen artifacts are rebuilt before the browser starts, and each one is
+ *   Every artifact is rebuilt before the browser starts, and each one is
  *   checked to be newer than src/. Row is served from template/index.html and the
- *   other fourteen from dist/templates/**, which `npm run build` does not write,
- *   so without this preflight a capture would photograph fourteen stale designs
- *   and report success.
+ *   others from dist/templates/**, which `npm run build` does not write, so
+ *   without this preflight a capture would photograph stale designs and report
+ *   success.
  *
  * OUTPUT
  *   docs/public/previews/<id>-desktop.webp   1440 x 1000
@@ -110,31 +110,38 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const { templateIds } = await import(pathToFileURL(join(ROOT, "tools", "templates.mjs")).href);
 const IDS = templateIds();
-if (IDS.length !== 17) { console.error(`expected 17 templates, registry reports ${IDS.length}`); process.exit(1); }
+if (IDS.length < 1) { console.error(`registry reports ${IDS.length} templates`); process.exit(1); }
 
 // ── preflight: build every artifact, then prove the tree is fresh ───────────
 //
 // The preview server serves Row from the committed template/index.html and the
-// other fourteen from dist/templates/**, but `npm run build` builds Row alone.
-// Capturing without an all-template build therefore photographs fourteen stale
+// others from dist/templates/**, but `npm run build` builds Row alone.
+// Capturing without an all-template build therefore photographs stale
 // designs and reports success. The official command does the build itself, so
 // the prerequisite cannot be forgotten by whoever runs it.
-console.log("building all 17 artifacts …");
+console.log(`building all ${IDS.length} artifacts …`);
 const built = spawnSync("node", [join("tools", "build.mjs"), "--all", "--quiet"], {
   cwd: ROOT, stdio: ["ignore", "inherit", "inherit"], shell: process.platform === "win32",
 });
 if (built.error) { console.error(`could not run tools/build.mjs: ${built.error.message}`); process.exit(1); }
 if (built.status !== 0) { console.error(`tools/build.mjs --all exited ${built.status}`); process.exit(1); }
 
-/* Building is not the same as having built. Compare every artifact we are about
-   to photograph against the newest source file: anything older than the sources
+/* Building is not the same as having built. An artifact older than the sources
    is a screenshot of a previous revision, and that is a refusal rather than a
-   warning. */
+   warning -- but mtimes alone are not proof either way: the build skips files
+   whose bytes are already current (writeIfChanged), so an untouched sibling
+   keeps a weeks-old mtime after a fresh build. Verify the stronger property
+   instead: rebuild every artifact in memory from the current sources and
+   require the file on disk to be byte-identical to that build. A file that
+   agrees with the sources IS the artifact of those sources, whatever its
+   clock says; a file that differs is stale and the preflight refuses it. */
+const { build } = await import(pathToFileURL(join(ROOT, "tools", "build.mjs")).href);
 function newestMtime(dir) {
   let newest = 0;
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const p = join(dir, entry.name);
-    newest = Math.max(newest, entry.isDirectory() ? newestMtime(p) : statSync(p).mtimeMs);
+    if (entry.isDirectory()) newest = Math.max(newest, newestMtime(p));
+    else newest = Math.max(newest, statSync(p).mtimeMs);
   }
   return newest;
 }
@@ -143,12 +150,13 @@ const artifactPath = (id) => (id === "row"
   ? join(ROOT, "template", "index.html")
   : join(ROOT, "dist", "templates", id, "template.html"));
 
-const sourcesNewest = newestMtime(join(ROOT, "src"));
 const stale = [];
 for (const id of IDS) {
   const p = artifactPath(id);
-  if (!existsSync(p)) stale.push(`${id}: missing ${p}`);
-  else if (statSync(p).mtimeMs < sourcesNewest) stale.push(`${id}: older than src/`);
+  if (!existsSync(p)) { stale.push(`${id}: missing ${p}`); continue; }
+  if (!readFileSync(p).equals(Buffer.from(build(true, id).html, "utf8"))) {
+    stale.push(`${id}: older than src/ (${p} differs from the current sources)`);
+  }
 }
 if (stale.length) {
   console.error(`refusing to capture stale artifacts:\n  ${stale.join("\n  ")}`);
@@ -159,11 +167,15 @@ console.log(`  ${IDS.length} artifacts built and newer than src/`);
 // ── fixture preview server ──────────────────────────────────────────────────
 console.log(`starting the fixture preview server on ${BASE} …`);
 console.log(`  fixture clock pinned to ${new Date(REFERENCE_UNIX * 1000).toISOString()} (ROW_FIXTURE_NOW=${REFERENCE_UNIX})`);
+/* Go takes its temp root from the environment; on a host whose inherited
+   TEMP/TMP names a directory that does not exist, `go run` fails before it
+   starts. Give it a real one unless the inherited value is usable. */
+const goTmp = mkdtempSync(join(tmpdir(), "row-go-tmp-"));
 const server = spawn("go", ["-C", join("tools", "fixtures"), "run", ".", "-serve", `127.0.0.1:${PORT}`], {
   cwd: ROOT, stdio: ["ignore", "pipe", "pipe"], shell: process.platform === "win32",
   /* The one thing that makes the fixture data reproducible. The server reads it
      once at start-up; nothing else in the project sets it. */
-  env: { ...process.env, ROW_FIXTURE_NOW: String(REFERENCE_UNIX) },
+  env: { ...process.env, ROW_FIXTURE_NOW: String(REFERENCE_UNIX), GOTMPDIR: goTmp },
 });
 let serverLog = "";
 server.stdout.on("data", (d) => { serverLog += String(d); });
@@ -412,5 +424,7 @@ try { rmSync(profile, { recursive: true, force: true }); } catch {}
 console.log(`\n${entries.length} screenshot(s) written to docs/public/previews/`);
 console.log(`total ${total} bytes (${(total / 1024 / 1024).toFixed(2)} MB) · ${uniqueHashes} unique sha256`);
 if (failed) { console.error(`${failed} capture(s) failed`); process.exit(1); }
-if (entries.length !== 34) { console.error(`expected 34 captures, got ${entries.length}`); process.exit(1); }
-if (uniqueHashes !== 34) { console.error(`expected 34 unique hashes, got ${uniqueHashes}`); process.exit(1); }
+/* One desktop and one mobile capture per registered design. */
+const expected = IDS.length * 2;
+if (entries.length !== expected) { console.error(`expected ${expected} captures, got ${entries.length}`); process.exit(1); }
+if (uniqueHashes !== expected) { console.error(`expected ${expected} unique hashes, got ${uniqueHashes}`); process.exit(1); }

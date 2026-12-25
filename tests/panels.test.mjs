@@ -92,7 +92,7 @@ test('transpiling is deterministic', () => {
 
 /* --- G2 — the frozen catalogue has not moved ---------------------------- */
 
-test('G2: all 17 artifacts are byte-identical to their committed locks', () => {
+test('G2: all 19 artifacts are byte-identical to their committed locks', () => {
   const source = readFileSync(join(ROOT, 'tests', 'build.test.mjs'), 'utf8');
   const locked = {};
   for (const m of source.matchAll(/^\s*\['([a-z]+)', (\d+), '([0-9a-f]{64})'\],/gm)) {
@@ -103,7 +103,7 @@ test('G2: all 17 artifacts are byte-identical to their committed locks', () => {
     locked[id] = +m[1];
   }
 
-  assert.equal(Object.keys(locked).length, 17, 'all 17 templates must carry a byte lock');
+  assert.equal(Object.keys(locked).length, 19, 'all 19 templates must carry a byte lock');
   for (const id of templateIds()) {
     const bytes = Buffer.byteLength(build(true, id).html, 'utf8');
     assert.equal(bytes, locked[id], id + ' must not move');
@@ -113,7 +113,7 @@ test('G2: all 17 artifacts are byte-identical to their committed locks', () => {
 test('G2: no layout source has been modified by this phase', () => {
   /* The layouts are read, never written. If one ever changes, this phase has
      overstepped — the count and the shared lines are the cheap tripwire. */
-  assert.equal(Object.keys(LAYOUTS).length, 17);
+  assert.equal(Object.keys(LAYOUTS).length, 19);
   for (const id of templateIds()) {
     assert.ok(LAYOUTS[id].startsWith('<!doctype html>'), id + ' must be a whole document');
     assert.ok(LAYOUTS[id].includes('id="sub-data"'), id + ' must carry the island hook');
@@ -133,23 +133,31 @@ test('G3: the reference panel shell is byte-identical to its source layout', () 
 
 /* --- G4 — the registry refuses what it should --------------------------- */
 
-test('G4: the registry declares exactly three panels and one reference', () => {
-  assert.deepEqual(panelIds(), ['3xui', 'pasarguard', 'rebecca']);
+test('G4: the registry declares six panels and one reference; five are buildable (1.5.0)', () => {
+  assert.deepEqual(panelIds(), ['3xui', 'pasarguard', 'rebecca', 'openvpn', 'idont', 'ovira']);
   assert.equal(referencePanel(), '3xui');
-  /* All three are buildable as of Phase 4E — every panel now carries an adapter. */
-  assert.deepEqual(buildablePanelIds(), ['3xui', 'pasarguard', 'rebecca']);
+  /* 1.5.0: openvpn (ov-panel) and idont (IDONT PANEL) are active and buildable;
+     ovira is planned -- detected by the installer, not buildable, no adapter. */
+  assert.deepEqual(buildablePanelIds(), ['3xui', 'pasarguard', 'rebecca', 'openvpn', 'idont']);
 });
 
-test('G4: no panel is left planned, and every panel carries an adapter', () => {
-  /* Phase 4E activated the last one. This is the assertion that keeps the
-     registry honest: a panel cannot quietly revert to `planned` without
-     failing here, and no panel can be active without an adapter. */
+test('G4: every buildable panel carries an adapter, and the one planned panel is honest about it', () => {
+  /* The assertion that keeps the registry honest: a panel cannot quietly
+     become buildable without an adapter, and the planned panel (Ovira, whose
+     page is compiled into a closed-source binary) must stay planned: no
+     adapter, not buildable, and the builder refuses it. */
   for (const id of panelIds()) {
     const panel = resolvePanel(id);
-    assert.notEqual(panel.status, 'planned', id + ' must not be planned any more');
+    if (panel.status === 'planned') {
+      assert.equal(panel.adapter, null, id + ' is planned, so it must carry no adapter');
+      assert.equal(adapterFor(id), null, id + ' must not resolve an adapter');
+      assert.equal(buildablePanelIds().includes(id), false, id + ' must not be buildable');
+      continue;
+    }
     assert.ok(panel.adapter, id + ' is active, so it must carry an adapter');
     assert.ok(adapterFor(id), id + ' must resolve an adapter');
   }
+  assert.deepEqual(panelIds().filter((id) => resolvePanel(id).status === 'planned'), ['ovira']);
 });
 
 test('G4: an unknown panel fails loudly rather than defaulting', () => {

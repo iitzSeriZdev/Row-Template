@@ -227,10 +227,13 @@ function panelDoc(attrs) {
   return doc;
 }
 
-test('the panel marker names only the two panels the shells write', () => {
+test('the panel marker names only the panels the shells write', () => {
   assert.deepEqual(readPanel(new Document()), { id: '', announceUrl: '' }, 'a 3X-UI page has none');
   assert.equal(readPanel(panelDoc({ 'data-panel': 'pasarguard' })).id, 'pasarguard');
   assert.equal(readPanel(panelDoc({ 'data-panel': 'rebecca' })).id, 'rebecca');
+  assert.equal(readPanel(panelDoc({ 'data-panel': 'idont' })).id, 'idont', 'IDONT-PANEL live-polls /info');
+  assert.equal(readPanel(panelDoc({ 'data-panel': 'openvpn' })).id, 'openvpn', 'ov-panel is recognised (never polled)');
+  assert.equal(readPanel(panelDoc({ 'data-panel': 'ovira' })).id, '', 'Ovira has no shell, so no id');
   assert.equal(readPanel(panelDoc({ 'data-panel': 'evil' })).id, '');
   assert.equal(readPanel(panelDoc({ 'data-panel': 'pasarguard', 'data-announce-url': ' https://t.me/news ' })).announceUrl,
     'https://t.me/news');

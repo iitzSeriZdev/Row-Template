@@ -1,6 +1,6 @@
 ---
 title: التثبيت
-description: ثبّت رو-تمبلت على ‎3X-UI‎ أو ‎PasarGuard‎ أو ‎Rebecca‎ بأمر واحد، ثم تحقّق منه.
+description: ثبّت رو-تمبلت على ‎3X-UI‎ أو ‎PasarGuard‎ أو ‎Rebecca‎ أو ‎OV-Panel‎ أو ‎IDONT‎ أو ‎Ovira‎ بأمر واحد، ثم تحقّق منه.
 ---
 
 ثلاث خطوات. كل خطوة تخبرك بما ينبغي أن تراه، وما تفعله إن لم تره.
@@ -34,7 +34,7 @@ bash <(curl -fsSL https://github.com/iitzSeriZdev/Row-Template/releases/latest/d
 | الرسالة | المعنى | ما تفعله |
 |---|---|---|
 | ‎`3x-ui <version> is below the required minimum 3.6.0; not installing`‎ | لوحتك أقدم من الحد الأدنى المدعوم. | حدّث ‎3X-UI‎ أولًا ثم أعد التشغيل. |
-| ‎`no supported panel was detected on this host: …`‎ | لم يُعثر على ‎3X-UI‎ ولا ‎PasarGuard‎ ولا ‎Rebecca‎. | ثبّت اللوحة أولًا بمثبّتها الرسمي، ثم أعد التشغيل. |
+| ‎`no supported panel was detected on this host: …`‎ | لم يُعثر على أي لوحة مدعومة. | ثبّت اللوحة أولًا بمثبّتها الرسمي، ثم أعد التشغيل. |
 | ‎`<panel> looks partly installed (only one of its files was found); it is not treated as present.`‎ | عُثر على إشارة واحدة فقط من اللوحة، فلا يخمّن المثبّت. | أكمل تثبيت اللوحة أو أصلحه، ثم أعد التشغيل. |
 | ‎`more than one panel is installed here (…); choose one with RT_PANEL=3xui\|pasarguard\|rebecca.`‎ | تثبيت غير تفاعلي على خادم فيه عدة لوحات. | أعد التشغيل مع ضبط ‎`RT_PANEL`‎ على اللوحة المطلوبة. |
 | ‎`RT_PANEL=<panel>, but <panel> was not detected on this host.`‎ | يسمّي ‎`RT_PANEL`‎ لوحة غير مثبّتة على هذا الخادم. | اضبط ‎`RT_PANEL`‎ على لوحة مثبّتة هنا. |

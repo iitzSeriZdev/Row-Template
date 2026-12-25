@@ -29,6 +29,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const PONGO2_SRC = join(ROOT, 'tools', 'engines', 'pongo2');
 const JINJA2_SCRIPT = join(ROOT, 'tools', 'engines', 'jinja2_pasarguard.py');
+const JINJA2_PANEL_SCRIPT = join(ROOT, 'tools', 'engines', 'jinja2_panel.py');
 
 let pongo2Bin = null;
 let pongo2Dir = null;
@@ -43,10 +44,18 @@ export function pongo2Binary() {
   }
   pongo2Dir = mkdtempSync(join(tmpdir(), 'row-pongo2-'));
   const out = join(pongo2Dir, process.platform === 'win32' ? 'pongo2.exe' : 'pongo2');
+  /* Go picks its temp root from TMPDIR/TEMP/TMP; on a host where the
+     inherited value names a directory that does not exist (a Windows shell
+     with TMP pointing at an unmapped drive, say) `go build` fails before it
+     starts. Hand it the process's own tmpdir unless the inherited one is
+     real. */
+  const tmp = [process.env.GOTMPDIR, process.env.TMPDIR, process.env.TEMP, process.env.TMP]
+    .find((d) => d && existsSync(d));
+  const env = { ...process.env, GOFLAGS: '-mod=mod', GOTMPDIR: tmp ? mkdtempSync(join(tmpdir(), 'row-go-tmp-')) : tmpdir() };
   const r = spawnSync('go', ['build', '-o', out, '.'], {
     cwd: PONGO2_SRC,
     encoding: 'utf8',
-    env: { ...process.env, GOFLAGS: '-mod=mod' },
+    env,
   });
   if (r.error || r.status !== 0) {
     throw new Error(`could not build the pongo2 harness:\n${r.stderr || r.error}`);
@@ -72,7 +81,7 @@ export function pythonWithJinja2() {
     + '(install it with `pip install jinja2` or your distribution\'s python3-jinja2).');
 }
 
-function batch(engine, jobs, env = {}) {
+function batch(engine, jobs, env = {}, panel = '') {
   const dir = mkdtempSync(join(tmpdir(), `row-${engine}-`));
   try {
     const spec = jobs.map((j, i) => {
@@ -85,6 +94,11 @@ function batch(engine, jobs, env = {}) {
     let r;
     if (engine === 'pongo2') {
       r = spawnSync(pongo2Binary(), ['-batch', jobsFile], { encoding: 'utf8', env: { ...process.env, ...env } });
+    } else if (panel) {
+      const py = pythonWithJinja2();
+      r = spawnSync(py.cmd, [...py.pre, JINJA2_PANEL_SCRIPT, panel, jobsFile], {
+        encoding: 'utf8', env: { ...process.env, PYTHONIOENCODING: 'utf-8', ...env },
+      });
     } else {
       const py = pythonWithJinja2();
       r = spawnSync(py.cmd, [...py.pre, JINJA2_SCRIPT, jobsFile], {
@@ -107,9 +121,79 @@ export function renderPasarGuard(jobs, env) {
   return batch('jinja2', jobs, env);
 }
 
+/* Render jobs [{ html, context }] with ov-panel's Starlette Jinja2Templates
+   configuration (autoescape ON, no custom filters). */
+export function renderOvPanel(jobs, env) {
+  return batch('jinja2', jobs, env, 'ov-panel');
+}
+
+/* Render jobs [{ html, context }] with IDONT PANEL's Jinja2 configuration
+   (autoescape ON, bytesformat/datetime/now, autoescape block). */
+export function renderIdont(jobs, env) {
+  return batch('jinja2', jobs, env, 'idont');
+}
+
 /* Render jobs [{ html, context }] with Rebecca's pongo2 configuration. */
 export function renderRebecca(jobs, env) {
   return batch('pongo2', jobs, env);
+}
+
+/* ov-panel's page context (backend/routers/sub.py), from a fixture's
+   `native` record. `expiry_date` stays the YYYY-MM-DD string the database
+   column holds (a datetime.date); `ovpn_download_links` is the node map as
+   given. The fixture's `native` IS the context, minus Starlette's `request`. */
+export function ovPanelContext(doc) {
+  const n = doc.native || {};
+  return {
+    name: n.name ?? null,
+    expiry_date: n.expiry_date ?? null,
+    total: n.total ?? null,
+    used: n.used ?? null,
+    is_active: n.is_active ?? false,
+    ovpn_download_links: n.ovpn_download_links || {},
+  };
+}
+
+/* IDONT PANEL's page context (app/operation/subscription.py
+   _build_subscription_body_payload). Like PasarGuard's, the page context is
+   not the /info payload: it carries { user, brand_name, links, announce,
+   announce_url, apps } and the admin contact columns never reach it. A
+   fixture therefore states brand_name and links directly; `native.admin`,
+   when present, is the admin's contact row the page title/support would come
+   from only if a future release passes it (it does not today). */
+export function idontContext(doc, { links, now } = {}) {
+  const n = doc.native || {};
+  const info = n.user || {};
+  const clock = now ?? doc.source.clock;
+  const out = {
+    now: new Date(clock * 1000).toISOString(),
+    user: {
+      id: info.id ?? 1,
+      username: info.username,
+      status: info.status,
+      used_traffic: info.used_traffic,
+      lifetime_used_traffic: info.lifetime_used_traffic ?? 0,
+      data_limit: info.data_limit ?? null,
+      expire: info.expire ?? null,
+      online_at: info.online_at ?? null,
+      on_hold_expire_duration: info.on_hold_expire_duration ?? null,
+      on_hold_timeout: info.on_hold_timeout ?? null,
+      created_at: info.created_at ?? null,
+      edit_at: info.edit_at ?? null,
+      data_limit_reset_strategy: info.data_limit_reset_strategy ?? null,
+      group_ids: info.group_ids ?? null,
+      hwid_limit: info.hwid_limit ?? null,
+      subscription_url: '',
+      admin: null,
+      ip: info.ip ?? null,
+    },
+    brand_name: n.brand_name ?? '',
+    links: links ?? n.links ?? [],
+    announce: n.announce ?? '',
+    announce_url: n.announce_url ?? '',
+    apps: [],
+  };
+  return out;
 }
 
 /* The page context each panel builds for a subscriber, from a fixture's

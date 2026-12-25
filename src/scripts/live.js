@@ -47,9 +47,19 @@ export function infoUrl(panel, pathname) {
   return panel ? path.replace(/\/+$/, '') + '/info' : path + '?format=info';
 }
 
+/* Panels that serve no live figures: ov-panel (openvpn) has only the HTML
+   page and its /download/<uuid>/<node> files. The poller must not start for
+   them, or the first request would 404 and the page would show "stopped". */
+const NO_POLL = ['openvpn'];
+
 /* The statuses both panels define. Anything else is a payload this page does
    not understand, and the poller stops rather than guess. */
 const STATUSES = ['active', 'disabled', 'limited', 'expired', 'on_hold'];
+/* Panels whose account carries an on-hold duration (on_hold_expire_duration):
+   PasarGuard, and IDONT-PANEL, a PasarGuard fork that keeps the column.
+   Rebecca and 3X-UI have no such column, so on_hold there is an unknown
+   expiry. */
+const HOLDS_DURATION = ['pasarguard', 'idont'];
 const ONLINE_WINDOW = 120000;
 /* An on-hold subscription whose duration the panel does not give: outside the
    plausible range, which the page reads as "unknown" -- the same value the
@@ -83,7 +93,7 @@ export function fromPanel(panel, data, now) {
   const limit = Number(u.data_limit);
   let expire = 0;
   if (u.status === 'on_hold') {
-    const hold = panel === 'pasarguard' ? Number(u.on_hold_expire_duration) : 0;
+    const hold = HOLDS_DURATION.indexOf(panel) > -1 ? Number(u.on_hold_expire_duration) : 0;
     expire = hold > 0 ? -Math.trunc(hold) : HOLD_UNKNOWN;
   } else if (u.expire !== null && u.expire !== undefined && u.expire !== '' && u.expire !== 0) {
     const at = instant(u.expire);
@@ -215,6 +225,10 @@ export function createPoller(ctx) {
       /* The page was rendered by the server a moment ago, so the first poll is
          one interval away, not immediate. */
       lastOk = Date.now();
+      if (NO_POLL.indexOf(ctx.panel) > -1) {
+        halted = true;
+        return;
+      }
       doc.addEventListener('visibilitychange', onVisibility);
       schedule(interval());
     },

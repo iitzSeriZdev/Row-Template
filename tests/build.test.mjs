@@ -137,10 +137,10 @@ test('the default (Row) build is byte-locked to the v1.1.0 artifact', () => {
   const bytes = Buffer.byteLength(html, 'utf8');
   const sha = createHash('sha256').update(html).digest('hex');
 
-  assert.equal(bytes, 282489, 'Row artifact changed size; byte-lock violated');
+  assert.equal(bytes, 284019, 'Row artifact changed size; byte-lock violated');
   assert.equal(
     sha,
-    '22bd5541c4d7ad105638edfe0da1177c27ab5b453b890c5f9f0fe2a4805676de',
+    '0eac7cdfe68958822054fa3c46192f9686664f94b44c73a65dc831f6478e4cff',
     'Row artifact changed content; byte-lock violated',
   );
 
@@ -217,7 +217,8 @@ test('the editorial layout satisfies the hook contract, shares the Row runtime, 
   /* The reading order the phone gets, and therefore the order the document has
      to be written in. */
   const sequence = [
-    'plan-slot', 'traffic-value', 'state-pill', 'copy-btn',
+    'brand-mark', 'state-pill', 'status-heading', 'plan-slot',
+    'traffic-value', 'bar-slot', 'expiry-value', 'copy-btn',
     'explorer', 'connect', 'announce-slot', 'support-slot',
   ];
   let previous = -1;
@@ -241,11 +242,11 @@ test('the editorial layout satisfies the hook contract, shares the Row runtime, 
 test('the editorial artifact is byte-locked to the approved magazine design', () => {
   const html = build(true, 'editorial').html;
   const bytes = Buffer.byteLength(html, 'utf8');
-  assert.equal(bytes, 285338, 'Editorial artifact changed size; byte-lock violated');
+  assert.equal(bytes, 285490, 'Editorial artifact changed size; byte-lock violated');
   const sha = createHash('sha256').update(html).digest('hex');
   assert.equal(
     sha,
-    '5e9459f5023619fead52048faf0599eac1ce59f8181ff1cdf23b9c73589efd9e',
+    '1f9a802b407fb7a84a276acf0c62c818c486a8b439b6b67cceb9562f51c38237',
     'Editorial artifact changed content; byte-lock violated',
   );
 });
@@ -637,9 +638,9 @@ test('the saffron artifact names its own design, satisfies the hook contract, an
 test('the canvas artifact is byte-locked to the approved design', () => {
   const html = build(true, 'canvas').html;
   const bytes = Buffer.byteLength(html, 'utf8');
-  assert.equal(bytes, 283829, 'Canvas artifact changed size; byte-lock violated');
+  assert.equal(bytes, 283402, 'Canvas artifact changed size; byte-lock violated');
   const sha = createHash('sha256').update(html).digest('hex');
-  assert.equal(sha, '5e279865acef2d078fabe0dbdd7f007490c286cbdbc9bb3dddc2bc32b1cc0810', 'Canvas artifact changed content; byte-lock violated');
+  assert.equal(sha, 'ea6423a716b2a6d2ff8807dd43ba03c848bb580e94d57197fb33ed8f49403aa8', 'Canvas artifact changed content; byte-lock violated');
 });
 
 /* Prism owns its layout: the faceted sheet is its own document, so the
@@ -725,7 +726,8 @@ test('the pulsenova layout satisfies the hook contract, shares the Row runtime, 
   /* The reading order the design fixes: header, hero, status, usage, actions,
      nodes, clients, announcements. */
   const sequence = [
-    'brand-mark', 'state-pill', 'updated-slot', 'traffic-value', 'copy-btn',
+    'brand-mark', 'state-pill', 'status-heading', 'plan-slot', 'traffic-value',
+    'bar-slot', 'expiry-value', 'updated-slot', 'copy-btn',
     'explorer', 'connect', 'announce-slot',
   ];
   let previous = -1;
@@ -747,11 +749,11 @@ test('the pulsenova layout satisfies the hook contract, shares the Row runtime, 
 test('the pulsenova artifact is byte-locked to the approved dashboard design', () => {
   const html = build(true, 'pulsenova').html;
   const bytes = Buffer.byteLength(html, 'utf8');
-  assert.equal(bytes, 285757, 'Pulse Nova artifact changed size; byte-lock violated');
+  assert.equal(bytes, 284806, 'Pulse Nova artifact changed size; byte-lock violated');
   const sha = createHash('sha256').update(html).digest('hex');
   assert.equal(
     sha,
-    'fb97ff2822e045dccebd7b1cb19eb85c35c8c0c5de94265e828f064ddbf4748e',
+    'dd5915ea344d30435b18eb48cddcfbdbdc6c717b93740c0089257f0a4ec314ea',
     'Pulse Nova artifact changed content; byte-lock violated',
   );
 });
@@ -806,7 +808,7 @@ test('the prismnova console satisfies the hook contract, shares the Row runtime,
      band). The spine is the faceplate on a phone and the side column on a
      desktop — the same order in both, so focus order never diverges. */
   const sequence = [
-    'brand-mark', 'status-heading', 'plan-slot', 'state-pill',
+    'brand-mark', 'state-pill', 'status-heading', 'plan-slot',
     'traffic-value', 'bar-slot', 'expiry-value', 'copy-btn',
     'explorer', 'connect', 'announce-slot', 'support-slot',
   ];
@@ -977,19 +979,21 @@ test('the arcadenova cabinet satisfies the hook contract, shares the Row runtime
    asserts both the artifact's exact byte length and its full SHA-256 through
    the same build() the CLI and the release generator use. */
 const FROZEN_ARTIFACTS = [
-  ['prism', 283617, '5ee26f7418f464b3c7da250b576733768e31cbdcb25060a40e4bdb82da6abd2f'],
-  ['terminal', 281132, 'ecc4ff808077f562c8ad0e4fb2e04863dd01b7f2adc7d38dafe5c11bd7ebba9d'],
-  ['pulse', 283565, '8ff721c6ec9f6a8143b0c5c57b1afb4934166b651705525879fa6af8cb65c353'],
-  ['brutal', 284023, '8ed288be456d91bc409eb19d10660d6e96a23d9cca51e6f42fe856cefaf65209'],
-  ['arcade', 284523, 'db468b81e1ffa9384b437146ea3f7cfd3e483752984aeaa5e2a222cdd2196951'],
-  ['sketch', 283565, '1dcabde51150bc729a959f69f0e569a60e3be1f00d1291b3ccd8e6c05f4216f5'],
-  ['signature', 285169, 'f5abd8cffb60c9a5fe2089532e0ec9e8ac44274f4628bb785dd8d2a56fae781a'],
-  ['saffron', 284547, 'f54348c0d1e7c05e5900fee6db3f4c1af6813aba7072c446f7c81f397ee0afa1'],
-  ['prismnova', 284457, '57e3a16cba562bd073d6be81b2b9664b9c259d0fafd2df395c835d74dee4eb33'],
-  ['terminalnova', 284434, '68a03442e6f12a08f942f79c65d0ea43e602d8a3c78d12959a65a2f3de90bfbb'],
-  ['arcadenova', 284800, 'cb48f5008095c946693acda7002728a9fe8b57c5332ae1c1a105e4c38b636767'],
-  ['meter', 283802, 'ca2718ae04f23a24a6ce56f167b6b64f40964e30cc1b21dc73eb15f9a303c477'],
-  ['notebook', 284995, '21753fdac50a963e5c30f1cde497d0e2714f32ffd1f8baae91dedd46d64d1b0c'],
+  ['prism', 285027, 'd54ae50557da7e5a35633c71892bf318f17f31ebfd2d7f622a789b8987d8651c'],
+  ['terminal', 285687, '32128002a42946e8694f33c69b277ecb2485548a84bcc10d2f48f5139ce307e9'],
+  ['pulse', 284602, '7555582226361d774dc8bc1a0b0e3da530354d218c2fa62859dc90ad88469684'],
+  ['brutal', 286361, '44ea53effd2a79ef4c70a65d84e8b1797bd452330f2fc2f43570b42c8ae7792a'],
+  ['arcade', 286550, 'c703a046e698952b9e13826073055be178beac3c801cd1367f29ed9e367d9f01'],
+  ['sketch', 286203, 'dc4a50a28c3c51b7e924b6607a4c34cf58fef09425872fa96db6652c747f2c06'],
+  ['signature', 285818, '366a86c46f0949a7b9b783363bf2939cd3123eede12d763c54fc878b67247664'],
+  ['saffron', 284936, '99a7a590ddaa86a9217319622c854e32f51aa60f6edba043b4c8922aad6bdba3'],
+  ['prismnova', 284177, '1ff6ada3bd3d29a495ac4a43c3206a55711a39a918b267c59410abf85d231286'],
+  ['terminalnova', 284654, 'c479243ab19cd34b8e502b360fd35a1144d3cf1c14fb909b650e54fd5e52502d'],
+  ['arcadenova', 285617, '66f3ab43ee9fe5949d7cae1c102664528ad8cc52e3137dcdab2530549f28191c'],
+  ['meter', 284145, 'c3cdfc603165d1e79c83d3d4d1516fb8269e4c7d9866ebbdde36134d6e1bf3dc'],
+  ['notebook', 285338, '6a9e8f5ff2d3c9fb17ec6055486e7b345363888333cadb399dd78ea7fbcb7e98'],
+  ['superr', 285267, '061b115f500955f7ef6298e7ee6753e34821b830f2181864c76df8042d691bb5'],
+  ['dot', 285023, 'd6f59beaf2657d373f595d739112708892f1b487f3b06db94d8a7b35663bd0b7'],
 ];
 
 for (const [id, bytes, sha] of FROZEN_ARTIFACTS) {
@@ -1081,13 +1085,13 @@ for (const [id, sequence] of [
 }
 
 /* --- the frozen set and the template tier ---------------------------------
-   The frozen set is core-only. The FROZEN_ARTIFACTS table holds thirteen of the
-   seventeen; the other four hold individual locks above. These assertions pin both
+   The frozen set is core-only. The FROZEN_ARTIFACTS table holds fifteen of the
+   nineteen; the other four hold individual locks above. These assertions pin both
    the membership and the size, so a future custom template can never enter the
    frozen set by accident. */
 const INDIVIDUALLY_LOCKED = ['row', 'editorial', 'canvas', 'pulsenova'];
 
-test('the frozen set is exactly the seventeen core templates, and a custom template can never enter it', () => {
+test('the frozen set is exactly the nineteen core templates, and a custom template can never enter it', () => {
   const tableIds = FROZEN_ARTIFACTS.map(([id]) => id);
   const frozen = [...tableIds, ...INDIVIDUALLY_LOCKED];
 
@@ -1104,8 +1108,8 @@ test('the frozen set is exactly the seventeen core templates, and a custom templ
     assert.equal(TEMPLATES[id].locked, true, `${id} is in the frozen set so it must be locked`);
   }
 
-  assert.equal(coreTemplateIds().length, 17, 'exactly seventeen core templates ship in this release');
-  assert.equal(lockedTemplateIds().length, 17, 'every core template is locked');
+  assert.equal(coreTemplateIds().length, 19, 'exactly nineteen core templates ship in this release');
+  assert.equal(lockedTemplateIds().length, 19, 'every core template is locked');
 
   /* Structural exclusion: the table is a literal array and the build reads only
      `styles` and `emitDataTemplate`, so no registry entry can add itself to the

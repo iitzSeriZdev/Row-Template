@@ -358,12 +358,12 @@ test('a symlink inside a snapshot is refused, not silently skipped', (t) => {
 
 /* --- 7. panel ids --------------------------------------------------------- */
 
-test('invalid and unknown panel ids are refused; the three known ones are accepted', () => {
+test('invalid and unknown panel ids are refused; the six known ones are accepted', () => {
   assertAllRefused('rt_panel_id_ok',
     ['../etc', '3xui/../..', 'a b', 'A', '3XUI', '', '3xui ', ' 3xui', '3xui/x', '.',
-      'nginx', 'xui', '3xui2', 'pasarguardx', 'rebeccax', 'sqlite'],
+      'nginx', 'xui', '3xui2', 'pasarguardx', 'rebeccax', 'sqlite', 'openvpnx', 'idontx', 'ovirax'],
     'panel id grammar');
-  assertAllAccepted('rt_panel_id_ok', ['3xui', 'pasarguard', 'rebecca'], 'known panel ids');
+  assertAllAccepted('rt_panel_id_ok', ['3xui', 'pasarguard', 'rebecca', 'openvpn', 'idont', 'ovira'], 'known panel ids');
 });
 
 test('the writer refuses an unknown or unstaged panel outright', () => {

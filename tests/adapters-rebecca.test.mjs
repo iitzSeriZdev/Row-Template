@@ -316,9 +316,9 @@ test('adapterFor(rebecca) resolves the adapter through the registry', () => {
   assert.equal(assertAdapter(adapter, 'rebecca'), adapter);
 });
 
-test('buildablePanelIds includes all three panels', () => {
-  assert.deepEqual(buildablePanelIds().sort(), ['3xui', 'pasarguard', 'rebecca']);
-  for (const id of ['3xui', 'pasarguard', 'rebecca']) {
+test('buildablePanelIds includes Rebecca beside every other active panel', () => {
+  assert.deepEqual(buildablePanelIds().sort(), ['3xui', 'idont', 'openvpn', 'pasarguard', 'rebecca']);
+  for (const id of ['3xui', 'pasarguard', 'rebecca', 'openvpn', 'idont']) {
     assert.ok(adapterFor(id), id + ' must resolve an adapter');
     assert.notEqual(PANELS[id].status, 'planned', id + ' must not be planned');
   }
@@ -334,7 +334,7 @@ test('the other two panels are untouched by the activation', () => {
 
 /* --- nothing was rebuilt ------------------------------------------------- */
 
-test('the 17 artifacts are byte-identical to their committed locks', async () => {
+test('the 19 artifacts are byte-identical to their committed locks', async () => {
   const { build } = await import('../tools/build.mjs');
   const { templateIds } = await import('../tools/templates.mjs');
   const source = readFileSync(join(ROOT, 'tests', 'build.test.mjs'), 'utf8');
@@ -344,7 +344,7 @@ test('the 17 artifacts are byte-identical to their committed locks', async () =>
     const id = m[2] === 'Row' ? 'row' : m[2] === 'Pulse Nova' ? 'pulsenova' : m[2].toLowerCase();
     locked[id] = +m[1];
   }
-  assert.equal(Object.keys(locked).length, 17);
+  assert.equal(Object.keys(locked).length, 19);
   for (const id of templateIds()) {
     assert.equal(Buffer.byteLength(build(true, id).html, 'utf8'), locked[id], id + ' must not move');
   }

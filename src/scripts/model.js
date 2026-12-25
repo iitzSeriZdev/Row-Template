@@ -54,12 +54,16 @@ export function readDocument(doc) {
   };
 }
 
-/* The panel a page was built for, when it is not 3X-UI. Only the PasarGuard
-   and Rebecca shells write this element (src/panels/<panel>/extension.*); a
-   3X-UI page has none, and the page then behaves exactly as it always has.
-   The name is checked against the two the shells write, so a stray attribute
-   cannot point the poller anywhere else. */
-const PANELS = ['pasarguard', 'rebecca'];
+/* The panel a page was built for, when it is not 3X-UI. Only the panel shells
+   write this element (src/panels/<panel>/extension.*); a 3X-UI page has none,
+   and the page then behaves exactly as it always has. The name is checked
+   against the ids the shells write, so a stray attribute cannot point the
+   poller anywhere else.
+   - pasarguard, rebecca, idont: live-polled at <path>/info.
+   - openvpn (primeZdev/ov-panel): has no /info endpoint at all, so it is
+     recognised here (its payload is still merged over the rendered model) but
+     live.js never polls it -- see POLLED below. */
+const PANELS = ['pasarguard', 'rebecca', 'idont', 'openvpn'];
 
 export function readPanel(doc) {
   const el = doc.getElementById('panel-data');

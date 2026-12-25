@@ -812,7 +812,7 @@ test('stage reset checks for a symlink and pins the expected basename', () => {
 
 test('the transaction engine contains no panel-specific branch or literal', () => {
   const code = codeOf(read(TXN));
-  for (const word of ['3xui', 'pasarguard', 'rebecca']) {
+  for (const word of ['3xui', 'pasarguard', 'rebecca', 'openvpn', 'idont', 'ovira']) {
     assert.equal(new RegExp(word, 'i').test(code), false,
       `no panel name may appear in the engine's code: ${word}`);
   }
@@ -1047,12 +1047,13 @@ test('the user-facing rollback path is unchanged: it still reads the format-1 na
 });
 
 test('the panels directory holds exactly the authorised adapters', () => {
-  /* P4 added no adapter; P5A added 3xui; 1.3.0 adds pasarguard and rebecca.
+  /* P4 added no adapter; P5A added 3xui; 1.3.0 adds pasarguard and rebecca;
+     1.5.0 adds openvpn (ov-panel), idont (IDONT PANEL) and ovira (detect-only).
      The claim stays PRECISE: an adapter appearing without a release
      authorising it is still a failure. */
   const files = readdirSync(PANELS_DIR).sort();
-  assert.deepEqual(files, ['3xui.sh', 'index.sh', 'interface.sh', 'pasarguard.sh', 'rebecca.sh'],
-    'expected the two contract files plus the three authorised adapters');
+  assert.deepEqual(files, ['3xui.sh', 'idont.sh', 'index.sh', 'interface.sh', 'openvpn.sh', 'ovira.sh', 'pasarguard.sh', 'rebecca.sh'],
+    'expected the two contract files plus the six authorised adapters');
 });
 
 test('the registry implements exactly the panels a phase has authorised', () => {
@@ -1062,7 +1063,7 @@ test('the registry implements exactly the panels a phase has authorised', () => 
      reports success, because a transaction engine cannot detect a fabricated
      one. */
   const probe = [
-    'for p in 3xui pasarguard rebecca; do',
+    'for p in 3xui pasarguard rebecca openvpn idont ovira; do',
     '  impl="$(rt_panel_impl_for "$p")"',
     '  printf "%s|%s\\n" "$p" "${impl:-none}"',
     'done',
@@ -1071,14 +1072,15 @@ test('the registry implements exactly the panels a phase has authorised', () => 
   const r = sh(probe);
   assert.equal(r.code, 0, r.err);
   const got = new Map(r.out.split('\n').filter(Boolean).map((l) => l.split('|')));
-  for (const p of ['3xui', 'pasarguard', 'rebecca']) {
+  for (const p of ['3xui', 'pasarguard', 'rebecca', 'openvpn', 'idont', 'ovira']) {
     assert.equal(got.get(p), p, `${p} must resolve to its real implementation`);
   }
-  const absent = sh('RT_PANEL_PASARGUARD_LOADED=""; RT_PANEL_REBECCA_LOADED=""\n' + probe);
+  const absent = sh('RT_PANEL_PASARGUARD_LOADED=""; RT_PANEL_REBECCA_LOADED=""; RT_PANEL_OPENVPN_LOADED=""; RT_PANEL_IDONT_LOADED=""; RT_PANEL_OVIRA_LOADED=""\n' + probe);
   assert.equal(absent.code, 0, absent.err);
   const gone = new Map(absent.out.split('\n').filter(Boolean).map((l) => l.split('|')));
-  assert.equal(gone.get('pasarguard'), 'none', 'an absent adapter resolves to nothing');
-  assert.equal(gone.get('rebecca'), 'none', 'an absent adapter resolves to nothing');
+  for (const p of ['pasarguard', 'rebecca', 'openvpn', 'idont', 'ovira']) {
+    assert.equal(gone.get(p), 'none', `${p}: an absent adapter resolves to nothing`);
+  }
 });
 
 test('a transaction against the real interface, with no panel on this host, fails closed', () => {

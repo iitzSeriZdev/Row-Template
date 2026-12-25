@@ -1,0 +1,129 @@
+{#- ==========================================================================
+  Row-Template -> ov-panel page context.
+
+  ov-panel (primeZdev/ov-panel) renders ONE Jinja2 template, subscription.html,
+  with FastAPI's Jinja2Templates(directory="frontend/templates") and the
+  context backend/routers/sub.py builds:
+
+      name, expiry_date, total, used, is_active, ovpn_download_links
+
+  (plus the `request` object Jinja2Templates always adds, which this prelude
+  never touches). There is no /info endpoint and no header: this context is
+  every fact the panel gives a subscriber. The Row layout reads 3X-UI's names
+  instead (enabled, isOnline, downloadByte, expire, ...); this prelude derives
+  every one of them, once, at the top of the page. tools/adapters/openvpn.mjs
+  applies the same rules to the same context.
+
+  Rules (tools/adapters/openvpn.mjs, the adapter audit comment):
+    enabled       is_active, as the panel reports it (ov-panel's crud clears it
+                  when the date has passed or the quota is exhausted)
+    isOnline      false. No last-seen timestamp exists in the data; online is
+                  never inferred.
+    downloadByte  user.used, the panel's one combined counter. NULL is unknown
+                  (empty), a negative counter is untrustworthy (empty) —
+                  never "0 bytes".
+    uploadByte    0 (combined counter; the same split PasarGuard's header uses)
+    totalByte     user.total. NULL is NOT 0: in Row totalByte=0 would mean
+                  "unlimited", which the panel never says. It stays empty
+                  (limit unknown). A real 0 is "0" and the page treats it as
+                  unlimited, as ov-panel's crud does (used > total is
+                  exhausted).
+    expire        expiry_date is a calendar DATE (YYYY-MM-DD, NOT NULL), not an
+                  instant. It becomes 00:00:00 UTC of that day: the page does
+                  not say "expired" before the day is over in UTC, the reading
+                  that matches how the panel's crud compares dates. A date
+                  outside the plausible range is left out (unknown).
+    lastOnline    never reported -> empty.
+    subTitle      user.name: the panel's own template titles itself
+                  `<title>{{ name }}`.
+    the rest      subUrl, subJsonUrl, subClashUrl, subSupportUrl, announce:
+                  the panel gives none of them.
+    rt_links      ovpn_download_links as ordered {name, url} rows. It is a
+                  Python dict of node name -> absolute download URL for the
+                  nodes that are enabled AND currently reachable; the page's
+                  OpenVPN section lists exactly these, as ov-panel's template
+                  did.
+    datepicker    gregorian (Row's jalali toggle is client-side).
+
+  THE PAGE TITLE. ov-panel's own template titles itself with the subscriber
+  (`<title>{{ name }} - Sub info</title>`), and its page context has no
+  service/brand name at all, so `name` is the title — the same fallback
+  PasarGuard's prelude takes when no profile title is configured.
+
+  ovpn_download_links is a Python dict, so `.items()` is the faithful walk.
+  rt_links is a list the prelude appends to through `.append` -- Jinja2 does
+  not carry a `set` inside a for loop out of the loop (the binding is
+  loop-scoped), but a method call changes the list object itself. The
+  shipped environment is NOT the sandboxed one, so `.append` is available;
+  the pipeline runs the real Jinja2 (tools/engines/jinja2_panel.py).
+
+  Values are escaped on output by the autoescape block that follows this
+  prelude. ov-panel inherits Starlette's Jinja2Templates default, which is
+  also autoescape=True (over_json=True), so an unescaped value would be a
+  regression even without the block.
+========================================================================== -#}
+{%- set enabled = is_active -%}
+{%- set isOnline = false -%}
+{%- set rt_links = [] -%}
+{%- if ovpn_download_links is defined and ovpn_download_links -%}
+{%- for rt_key, rt_val in ovpn_download_links.items() -%}
+{%- if rt_val -%}{%- set _ = rt_links.append({'name': (rt_key | string), 'url': (rt_val | string)}) -%}{%- endif -%}
+{%- endfor -%}
+{%- endif -%}
+{%- set rt_used = used if used is defined else none -%}
+{%- if rt_used is number and rt_used >= 0 -%}
+{%- set downloadByte = rt_used | int -%}
+{%- set uploadByte = 0 -%}
+{%- else -%}
+{%- set downloadByte = '' -%}
+{%- set uploadByte = '' -%}
+{%- endif -%}
+{%- set rt_total = total if total is defined else none -%}
+{%- if rt_total is number and rt_total >= 0 -%}
+{%- set totalByte = rt_total | int -%}
+{%- else -%}
+{%- set totalByte = '' -%}
+{%- endif -%}
+{%- set rt_expiry = (expiry_date | string | trim) if expiry_date else '' -%}
+{%- set expire = '' -%}
+{%- if rt_expiry | length == 10 and rt_expiry[4] == '-' and rt_expiry[7] == '-' -%}
+{%- set rt_y = rt_expiry[0:4] | int -%}
+{%- set rt_m = rt_expiry[5:7] | int -%}
+{%- set rt_d = rt_expiry[8:10] | int -%}
+{%- if rt_y >= 1970 and rt_m >= 1 and rt_m <= 12 and rt_d >= 1 and rt_d <= 31 -%}
+{#- days before the first of month rt_m in a common year -#}
+{%- set rt_mdays = [0, 0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334] -%}
+{%- set rt_mdays_leap = [0, 0, 31, 60, 91, 121, 152, 182, 213, 244, 274, 305, 335] -%}
+{%- set rt_is_leap = rt_y % 4 == 0 and (rt_y % 100 != 0 or rt_y % 400 == 0) -%}
+{%- set rt_mlen = [0, 0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334, 365] -%}
+{%- set rt_mlen_leap = [0, 0, 31, 60, 91, 121, 152, 182, 213, 244, 274, 305, 335, 366] -%}
+{#- a date that cannot exist (2026-02-31) is not read as a rolled-over one -#}
+{%- if (rt_d <= (rt_mlen_leap[rt_m + 1] - rt_mlen_leap[rt_m]) if rt_is_leap else rt_d <= (rt_mlen[rt_m + 1] - rt_mlen[rt_m])) -%}
+{%- set rt_days = (rt_y - 1970) * 365 + ((rt_y - 1) // 4 - 492) - ((rt_y - 1) // 100 - 19) + ((rt_y - 1) // 400 - 4) -%}
+{%- if rt_is_leap -%}
+{%- set rt_days = rt_days + rt_mdays_leap[rt_m] + rt_d - 1 -%}
+{%- else -%}
+{%- set rt_days = rt_days + rt_mdays[rt_m] + rt_d - 1 -%}
+{%- endif -%}
+{%- set rt_epoch = rt_days * 86400 -%}
+{%- if rt_epoch >= 0 and rt_epoch <= 4102444800 -%}{%- set expire = rt_epoch -%}{%- endif -%}
+{%- endif -%}
+{%- endif -%}
+{%- endif -%}
+{%- set lastOnline = '' -%}
+{%- set subUrl = '' -%}
+{%- set subJsonUrl = '' -%}
+{%- set subClashUrl = '' -%}
+{%- set subTitle = (name | string | trim) if name else '' -%}
+{%- set subSupportUrl = '' -%}
+{%- set announce = '' -%}
+{%- set datepicker = 'gregorian' -%}
+{#- used / total / remained: the human-readable captions the layout prints next
+    to the figures. They would need a bytesformat filter, which ov-panel's
+    Jinja2 environment does not register (no custom filters at all). The
+    numbers themselves are fully present in the island's data-* attributes
+    and are what the page's runtime renders from; these captions stay empty
+    rather than duplicating a formatter the page would then have to escape. -#}
+{%- set used = '' -%}
+{%- set total = '' -%}
+{%- set remained = '' -%}

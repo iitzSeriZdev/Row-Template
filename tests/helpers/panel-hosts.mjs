@@ -1,4 +1,4 @@
-/* Fake PasarGuard and Rebecca hosts, for the installer suites.
+/* Fake panel hosts, for the installer suites.
  *
  * Each host is the panel's OFFICIAL layout (docs/design/*-INSTALLER-AUDIT.md),
  * relocated under a temporary directory:
@@ -7,10 +7,19 @@
  *               usr/local/bin/pasarguard
  *   Rebecca     opt/rebecca/{.env,docker-compose.yml}, var/lib/rebecca/db.sqlite3,
  *               usr/local/bin/rebecca
+ *   ov-panel    opt/ov-panel/{main.py,frontend/templates/subscription.html},
+ *               var/lib/ov-panel/, a (fake) ov-panel.service, usr/local/bin/ov-panel
+ *   IDONT PANEL opt/idontpanel/{.env,docker-compose.yml}, var/lib/idontpanel/,
+ *               usr/local/bin/idontpanel
+ *   Ovira       etc/ovira/config.json, usr/local/bin/ovira, var/lib/ovira/ (or the
+ *               legacy burrow names) -- DETECTION ONLY
  *
- * and the adapters are pointed at it through their RT_PG_* / RT_RB_* location
- * variables -- the same knobs a non-default APP_NAME would use, so no adapter
- * code is bypassed.
+ * and the adapters are pointed at it through their RT_PG_* / RT_RB_* / RT_OV_* /
+ * RT_ID_* / RT_OVIRA_* location variables -- the same knobs a non-default
+ * APP_NAME would use, so no adapter code is bypassed.
+ *
+ * For ov-panel and Ovira a systemctl double keeps unit state in a directory
+ * ($RT_TEST_SYSTEMCTL: units, active, restarts, fail_restart).
  *
  * WHAT IS DOUBLED, AND WHY. Three external programs the adapters talk to:
  *
@@ -87,7 +96,7 @@ export function posix(p) {
 
 /* --- a release payload, laid out exactly as tools/make-release.sh does -------- */
 
-export function makePayload(dir, { ids = ['row', 'editorial'], panels = ['3xui', 'pasarguard', 'rebecca'], version } = {}) {
+export function makePayload(dir, { ids = ['row', 'editorial'], panels = ['3xui', 'pasarguard', 'rebecca', 'openvpn', 'idont'], version } = {}) {
   const put = (rel, content, mode) => {
     const f = join(dir, rel);
     mkdirSync(dirname(f), { recursive: true });
@@ -527,6 +536,197 @@ export function rebeccaRow(db) {
   ].join('\n'), db], { encoding: 'utf8' });
   if (r.status !== 0) throw new Error(r.stderr);
   return JSON.parse(r.stdout);
+}
+
+/* --- ov-panel (openvpn) --------------------------------------------------------- */
+/* The official layout: /opt/ov-panel (main.py runs backend.app:api), a single
+   Jinja2 page at frontend/templates/subscription.html, an ov-panel.service
+   systemd unit, and the ov-panel management CLI. The only external program is
+   systemctl; the SYSTEMCTL_SHIM below keeps unit state in a directory. */
+const SYSTEMCTL_SHIM = `#!/usr/bin/env bash
+# Test double for systemctl. State lives in $RT_TEST_SYSTEMCTL: units (one per
+# line), active (one per line), fail_restart (when present, restart fails),
+# restarts (a log). Nothing here knows about Row-Template.
+set -u
+st="\${RT_TEST_SYSTEMCTL:?}"
+printf '%s\\n' "$*" >> "$st/calls"
+active() { grep -Fxq "$1" "$st/active" 2>/dev/null; }
+case "\${1:-}" in
+  list-unit-files)
+    [ -f "$st/units" ] && while IFS= read -r u; do [ -n "$u" ] && printf '%s enabled enabled\\n' "$u"; done < "$st/units"
+    exit 0 ;;
+  show)
+    # show -p WorkingDirectory --value UNIT
+    unit="\${@: -1}"
+    if [ -f "$st/workdir.$unit" ]; then cat "$st/workdir.$unit"; else exit 1; fi
+    exit 0 ;;
+  is-active)
+    unit="\${@: -1}"
+    active "$unit" && exit 0 || exit 3 ;;
+  restart|start|stop)
+    unit="\${@: -1}"
+    if [ "$1" = "restart" ] || [ "$1" = "start" ]; then
+      if [ -f "$st/fail_restart" ]; then echo "systemctl: injected failure" >&2; exit 1; fi
+      echo "$1 $unit" >> "$st/restarts"
+      if ! active "$unit"; then printf '%s\\n' "$unit" >> "$st/active"; fi
+    else
+      grep -Fxv "$unit" "$st/active" > "$st/active.tmp" 2>/dev/null || : > "$st/active.tmp"; mv -f "$st/active.tmp" "$st/active"
+    fi
+    exit 0 ;;
+  enable) exit 0 ;;
+  *) exit 0 ;;
+esac
+`;
+
+export function systemctlState(base, { units = [], active = [] } = {}) {
+  const st = join(base, 'systemctl-state');
+  mkdirSync(st, { recursive: true });
+  if (units) writeFileSync(join(st, 'units'), units.map((u) => `${u}\n`).join(''));
+  if (active) writeFileSync(join(st, 'active'), active.map((u) => `${u}\n`).join(''));
+  return st;
+}
+
+export const OV_ORIGINAL = `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>ov-panel subscription</title></head>
+<body><h1>{{ name }}</h1><p>Your subscription expires {{ expiry_date }}.</p></body></html>
+`;
+export const OV_APP_MAIN = `import sys\nfrom backend.app import api\nuvicorn.run("backend.app:api", reload=True)\n`;
+
+export function openvpnHost(base, { running = true, main = true, unit = true, data = true, cli = true, page = OV_ORIGINAL,
+  templates = true } = {}) {
+  const app = join(base, 'opt', 'ov-panel');
+  const dataDir = join(base, 'var', 'lib', 'ov-panel');
+  const cliPath = join(base, 'usr', 'local', 'bin', 'ov-panel');
+  mkdirSync(app, { recursive: true });
+  if (page !== null) {
+    const dir = join(app, 'frontend', 'templates');
+    if (templates) mkdirSync(dir, { recursive: true });
+    if (templates) writeFileSync(join(dir, 'subscription.html'), page);
+  }
+  if (main) writeFileSync(join(app, 'main.py'), OV_APP_MAIN);
+  if (data) { mkdirSync(dataDir, { recursive: true }); writeFileSync(join(dataDir, 'ov-panel.db'), ''); }
+  if (cli) {
+    mkdirSync(dirname(cliPath), { recursive: true });
+    writeFileSync(cliPath, '#!/usr/bin/env bash\n# ov-panel management script (test stand-in)\necho ov-panel "$@"\n');
+    chmodSync(cliPath, 0o755);
+  }
+  const bin = shims(base, { sqlite: false });
+  writeFileSync(join(bin, 'systemctl'), SYSTEMCTL_SHIM);
+  chmodSync(join(bin, 'systemctl'), 0o755);
+  const sys = systemctlState(base, { units: unit ? ['ov-panel.service'] : [], active: running ? ['ov-panel.service'] : [] });
+  return {
+    app, dataDir, cliPath, bin, page: join(app, 'frontend', 'templates', 'subscription.html'), sys,
+    saved: (rtRoot) => join(rtRoot, 'saved', 'ov-panel-subscription.html'),
+    paths: {
+      RT_OV_APP_DIR: app, RT_OV_DATA_DIR: dataDir, RT_OV_CLI: cliPath, RT_OV_UNIT: 'ov-panel.service',
+      RT_TEST_BIN: bin, RT_TEST_SYSTEMCTL: sys, RT_TEST_NET_LOG: join(base, 'net.log'),
+    },
+    env: { PATH: pathWithoutSqlite() },
+  };
+}
+
+/* --- IDONT PANEL ------------------------------------------------------------------ */
+/* A PasarGuard fork: /opt/idontpanel/{.env,docker-compose.yml}, data in
+   /var/lib/idontpanel (mounted at /var/lib/pasarguard inside the container,
+   where the panel reads its template settings), the idontpanel CLI. Same
+   docker + sqlite doubles as PasarGuard. */
+export const ID_ENV = [
+  'UVICORN_HOST = "0.0.0.0"',
+  'UVICORN_PORT = 8000',
+  'SUDO_USERNAME = "admin"',
+  'SUDO_PASSWORD = "idont-s3cr3t-do-not-leak"',
+  'IDONTPANEL_IMAGE = "idont/panel:0.9.8"',
+  '## Custom page templates.',
+  '# CUSTOM_TEMPLATES_DIRECTORY = "/var/lib/pasarguard/templates/"',
+  '# SUBSCRIPTION_PAGE_TEMPLATE = "subscription/index.html"',
+  'SQLALCHEMY_DATABASE_URL = "sqlite+aiosqlite:////var/lib/pasarguard/db.sqlite3"',
+  'JWT_SECRET = "idont-jwt-do-not-leak"',
+].join('\n') + '\n';
+
+export function idontHost(base, { running = true, env = ID_ENV, compose = true, cli = true, data = true, db = null,
+  service = true, image = '${IDONTPANEL_IMAGE:-idont/panel:0.9.8}' } = {}) {
+  const app = join(base, 'opt', 'idontpanel');
+  const dataDir = join(base, 'var', 'lib', 'idontpanel');
+  const cliPath = join(base, 'usr', 'local', 'bin', 'idontpanel');
+  const docker = join(base, 'docker-state');
+  mkdirSync(app, { recursive: true });
+  mkdirSync(docker, { recursive: true });
+  if (data) mkdirSync(dataDir, { recursive: true });
+  if (env !== null) writeFileSync(join(app, '.env'), env);
+  if (compose) {
+    writeFileSync(join(app, 'docker-compose.yml'), [
+      'services:', '  pasarguard:', `    image: ${image}`, '    restart: always',
+      `    container_name: idontpanel`, '    env_file: .env', '    network_mode: host', '    volumes:',
+      `      - ${posix(dataDir)}:/var/lib/pasarguard`, `      - ${posix(app)}:/opt/idontpanel`, ''].join('\n'));
+  }
+  if (cli) {
+    mkdirSync(dirname(cliPath), { recursive: true });
+    writeFileSync(cliPath, '#!/usr/bin/env bash\n# idontpanel management script (test stand-in)\necho idontpanel "$@"\n');
+    chmodSync(cliPath, 0o755);
+  }
+  writeFileSync(join(docker, 'image'), 'idont/panel:0.9.8');
+  writeFileSync(join(docker, 'name'), 'idontpanel');
+  if (running) writeFileSync(join(docker, 'running'), '');
+  let dbPath = null;
+  if (db) {
+    dbPath = join(dataDir, 'db.sqlite3');
+    const statements = [
+      'CREATE TABLE admins (id INTEGER PRIMARY KEY, username VARCHAR(34), sub_template VARCHAR(1024), subscription_template_key VARCHAR(64))',
+      'CREATE TABLE settings (id INTEGER PRIMARY KEY, subscription JSON NOT NULL)',
+      `INSERT INTO settings (subscription) VALUES ('${JSON.stringify({ allow_browser_config: true,
+        disable_sub_template: Boolean(db.disable), ...(db.subscription || {}) }).split("'").join("''")}')`,
+    ];
+    (db.admins || []).forEach((t, i) => {
+      const row = (t && typeof t === 'object') ? { sub: t.sub ?? null, key: t.key ?? null } : { sub: typeof t === 'string' ? t : null, key: null };
+      statements.push(`INSERT INTO admins (username, sub_template, subscription_template_key) VALUES ('a${i}', ${row.sub === null ? 'NULL' : `'${row.sub.split("'").join("''")}'`}, ${row.key === null ? 'NULL' : `'${row.key.split("'").join("''")}'`})`);
+    });
+    const r = spawnSync(PYTHON, ['-c', [
+      'import sqlite3,sys,json',
+      'con=sqlite3.connect(sys.argv[1])',
+      'for s in json.loads(sys.argv[2]): con.execute(s)',
+      'con.commit(); con.close()',
+    ].join('\n'), dbPath, JSON.stringify(statements)], { encoding: 'utf8' });
+    if (r.status !== 0) throw new Error(r.stderr);
+  }
+  const bin = shims(base, { sqlite: Boolean(db) });
+  if (service) {
+    writeFileSync(join(bin, 'systemctl'), SYSTEMCTL_SHIM);
+    chmodSync(join(bin, 'systemctl'), 0o755);
+    systemctlState(base, { units: ['pasarguard.service'], active: running ? ['pasarguard.service'] : [] });
+  }
+  return {
+    app, dataDir, cliPath, docker, bin, db: dbPath, envFile: join(app, '.env'),
+    paths: {
+      RT_ID_APP_DIR: app, RT_ID_DATA_DIR: dataDir, RT_ID_CLI: cliPath,
+      RT_TEST_DOCKER: docker, RT_TEST_BIN: bin, RT_TEST_NET_LOG: join(base, 'net.log'),
+      RT_TEST_SYSTEMCTL: join(base, 'systemctl-state'),
+    },
+    env: db ? {} : { PATH: pathWithoutSqlite() },
+  };
+}
+
+/* --- Ovira (detect-only) ------------------------------------------------------------ */
+export function oviraHost(base, { bin = true, etc = true, unit = true, data = true, kind = 'ovira' } = {}) {
+  const binPath = join(base, 'usr', 'local', 'bin', kind);
+  const etcDir = join(base, 'etc', kind);
+  const dataDir = join(base, 'var', 'lib', kind);
+  if (etc) { mkdirSync(etcDir, { recursive: true }); writeFileSync(join(etcDir, 'config.json'), '{"subTheme":"night"}\n'); }
+  if (data) mkdirSync(dataDir, { recursive: true });
+  if (bin) {
+    mkdirSync(dirname(binPath), { recursive: true });
+    writeFileSync(binPath, '#!/usr/bin/env bash\n# Ovira (burrow) binary (test stand-in)\necho burrow "$@"\n');
+    chmodSync(binPath, 0o755);
+  }
+  const shimBin = shims(base, { sqlite: false });
+  if (unit) {
+    writeFileSync(join(shimBin, 'systemctl'), SYSTEMCTL_SHIM);
+    chmodSync(join(shimBin, 'systemctl'), 0o755);
+    systemctlState(base, { units: [`${kind}.service`], active: [`${kind}.service`] });
+  }
+  const paths = { RT_TEST_BIN: shimBin, RT_TEST_SYSTEMCTL: join(base, 'systemctl-state'), RT_TEST_NET_LOG: join(base, 'net.log') };
+  if (kind === 'ovira') Object.assign(paths, { RT_OVIRA_BIN: binPath, RT_OVIRA_ETC: etcDir, RT_OVIRA_DATA: dataDir, RT_OVIRA_UNIT: 'ovira.service' });
+  else Object.assign(paths, { RT_OVIRA_BURROW: binPath, RT_OVIRA_ETC_BURROW: etcDir, RT_OVIRA_DATA_BURROW: dataDir, RT_OVIRA_UNIT_BURROW: 'burrow.service' });
+  return { binPath, etcDir, dataDir, shimBin, paths, env: { PATH: pathWithoutSqlite() } };
 }
 
 /* The bash preamble that points the library at a fake host: the shims first

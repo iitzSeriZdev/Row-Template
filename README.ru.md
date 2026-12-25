@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  Аккуратная автономная страница подписки для панелей <a href="https://github.com/MHSanaei/3x-ui">3X-UI</a>, <a href="https://github.com/PasarGuard/panel">PasarGuard</a> и <a href="https://github.com/rebeccapanel/Rebecca">Rebecca</a> — семнадцать дизайнов, каждый в одном HTML-файле, полностью white-label и без сторонних запросов со страницы, которую открывают ваши подписчики.
+  Аккуратная автономная страница подписки для панелей <a href="https://github.com/MHSanaei/3x-ui">3X-UI</a>, <a href="https://github.com/PasarGuard/panel">PasarGuard</a> и <a href="https://github.com/rebeccapanel/Rebecca">Rebecca</a>, <a href="https://github.com/primeZdev/ov-panel">ov-panel</a> и <a href="https://github.com/durwinam/IDONT-PANEL">IDONT-PANEL</a> — девятнадцать дизайнов, каждый в одном HTML-файле, полностью white-label и без сторонних запросов со страницы, которую открывают ваши подписчики.
 </p>
 
 <p align="center">
@@ -20,7 +20,7 @@
 <p align="center">
   <a href="LICENSE"><img alt="License" src="https://img.shields.io/github/license/iitzSeriZdev/Row-Template"></a>
   <a href="https://github.com/iitzSeriZdev/Row-Template/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/iitzSeriZdev/Row-Template?sort=semver"></a>
-  <img alt="Panels" src="https://img.shields.io/badge/panels-3X--UI%20%7C%20PasarGuard%20%7C%20Rebecca-informational">
+  <img alt="Panels" src="https://img.shields.io/badge/panels-3X--UI%20%7C%20PasarGuard%20%7C%20Rebecca%20%7C%20ov-panel%20%7C%20IDONT--PANEL-informational">
   <img alt="Platform" src="https://img.shields.io/badge/platform-Linux-lightgrey">
   <a href="https://iitzseridev.github.io/Row-Template/"><img alt="Documentation" src="https://img.shields.io/badge/docs-GitHub%20Pages-blue"></a>
 </p>
@@ -47,11 +47,11 @@
 - **Настоящий white-label.** Ваше название сервиса, ваша ссылка на поддержку, ваш логотип. Ничто на странице не указывает на Row-Template.
 - **Семнадцать дизайнов, каждый в одном файле.** Выберите вид, который подходит вашему сервису. У всех дизайнов одинаковые возможности, языки и проверки безопасности — на каждой поддерживаемой панели.
 - **Сделано для ваших подписчиков.** Расход и срок действия в реальном времени, импорт в популярные приложения в одно касание и список отдельных конфигураций с поиском, чтобы добавить один сервер вручную.
-- **Безопасен в эксплуатации.** Релизы с проверкой контрольной суммы, транзакционная активация, которая точно восстанавливает панель при сбое любого шага, и откат одной командой. Row-Template никогда не патчит вашу панель: в 3X-UI он меняет одну настройку (`subThemeDir`), в PasarGuard добавляет один помеченный блок в `.env`, а в Rebecca задаёт два поля настроек подписки.
+- **Безопасен в эксплуатации.** Релизы с проверкой контрольной суммы, транзакционная активация, которая точно восстанавливает панель при сбое любого шага, и откат одной командой. Row-Template никогда не патчит вашу панель: в 3X-UI он меняет одну настройку (`subThemeDir`), в PasarGuard и IDONT-PANEL добавляет один помеченный блок в `.env`, в Rebecca задаёт два поля настроек подписки, а в ov-panel заменяет один файл шаблона, оригинал которого сохраняется и восстанавливается.
 
 ## Дизайны
 
-Row-Template 1.4.0 поставляется с семнадцатью дизайнами. Дизайн по умолчанию — Row.
+Row-Template 1.5.0 поставляется с девятнадцатью дизайнами. Дизайн по умолчанию — Row.
 
 <table>
   <tr>
@@ -78,12 +78,14 @@ Row-Template 1.4.0 поставляется с семнадцатью дизай
   <tr>
     <td align="center"><img src="docs/public/previews/meter-mobile.webp" width="150" alt="Meter"><br><sub>Meter</sub></td>
     <td align="center"><img src="docs/public/previews/notebook-mobile.webp" width="150" alt="Notebook"><br><sub>Notebook</sub></td>
+    <td align="center"><img src="docs/public/previews/superr-mobile.webp" width="150" alt="Superr"><br><sub>Superr</sub></td>
+    <td align="center"><img src="docs/public/previews/dot-mobile.webp" width="150" alt="Dot"><br><sub>Dot</sub></td>
   </tr>
 </table>
 
 <sub>Превью построены на демонстрационных данных самого проекта. Превью каждого дизайна для компьютера и телефона — в <a href="https://iitzseridev.github.io/Row-Template/templates/">галерее шаблонов</a>.</sub>
 
-Выберите дизайн при новой интерактивной установке, задайте `RT_TEMPLATE` для установки скриптом или смените его позже в менеджере (**Reconfigure branding → Template**). Обновления сохраняют ваш выбор. Значения `RT_TEMPLATE`: `row`, `editorial`, `canvas`, `prism`, `terminal`, `pulse`, `brutal`, `arcade`, `sketch`, `signature`, `saffron`, `pulsenova`, `prismnova`, `terminalnova`, `arcadenova`, `meter` и `notebook`.
+Выберите дизайн при новой интерактивной установке, задайте `RT_TEMPLATE` для установки скриптом или смените его позже в менеджере (**Reconfigure branding → Template**). Обновления сохраняют ваш выбор. Значения `RT_TEMPLATE`: `row`, `editorial`, `canvas`, `prism`, `terminal`, `pulse`, `brutal`, `arcade`, `sketch`, `signature`, `saffron`, `pulsenova`, `prismnova`, `terminalnova`, `arcadenova`, `meter`, `notebook`, `superr` и `dot`.
 
 ## Возможности
 
@@ -115,10 +117,12 @@ Row-Template 1.4.0 поставляется с семнадцатью дизай
 | [3X-UI](https://github.com/MHSanaei/3x-ui) (MHSanaei) | ✅ Поддерживается | Требуется версия **>= 3.6.0** |
 | [PasarGuard](https://github.com/PasarGuard/panel) | ✅ Поддерживается с 1.3.0 | PasarGuard **5.x** — официальная установка в Docker или установка из исходников (`pasarguard.service`) |
 | [Rebecca](https://github.com/rebeccapanel/Rebecca) | ✅ Поддерживается с 1.3.0 | Rebecca **1.x**, версия на Go (бинарная установка Rebecca). Автоматическая активация с SQLite и `sqlite3`; с MySQL/MariaDB — одна настройка в панели управления. **Не поддерживается:** образ Docker, в котором всё ещё Rebecca 0.0.x (версия на Python), — установщик отклоняет его и ничего не меняет |
+| [ov-panel](https://github.com/primeZdev/ov-panel) (primeZdev) | ✅ Поддерживается с 1.5.0 | Панель только для OpenVPN, **ov-panel** (FastAPI + Jinja2, `ov-panel.service`). Активация заменяет единственный шаблон, который рендерит панель (`frontend/templates/subscription.html`), после сохранения оригинала и перезапускает работающую службу. У панели нет эндпоинта живого статуса, поэтому страница показывает цифры, отрендеренные сервером; ссылки на скачивание OpenVPN пока не выводятся |
+| [IDONT-PANEL](https://github.com/durwinam/IDONT-PANEL) | ✅ Поддерживается с 1.5.0 | Форк PasarGuard, устанавливается в `/opt/idontpanel` (или `/opt/pasarguardpro`), данные в `/var/lib/idontpanel`. Тот же контекст страницы Jinja2, что у PasarGuard, активируется через свой `.env` |
 
-Три панели используют три разных шаблонизатора — Go `html/template`, Jinja2 и pongo2, — поэтому каждый дизайн собирается отдельно для каждой панели, и каждая версия проверяется отрисовкой настоящим движком этой панели. Установщик определяет, какая панель стоит на сервере; если их несколько, он спрашивает (или читает `RT_PANEL`). **Поддерживается** означает, что для этой панели есть все семь возможностей — обнаружение, установка, активация, проверка, резервная копия, восстановление и удаление, — и каждая из них покрыта тестами. Подробности по каждой панели — в разделе [Совместимость](https://iitzseridev.github.io/Row-Template/compatibility/).
+Поддерживаемые панели используют три разных шаблонизатора — Go `html/template` (3X-UI), Jinja2 (PasarGuard, IDONT-PANEL, ov-panel) и pongo2 (Rebecca) — поэтому каждый дизайн собирается отдельно для каждого движка, и каждая версия проверяется отрисовкой настоящим движком этой панели. Установщик определяет, какая панель стоит на сервере; если их несколько, он спрашивает (или читает `RT_PANEL`). **Поддерживается** означает, что для этой панели есть все семь возможностей — обнаружение, установка, активация, проверка, резервная копия, восстановление и удаление, — и каждая из них покрыта тестами. Подробности по каждой панели — в разделе [Совместимость](https://iitzseridev.github.io/Row-Template/compatibility/).
 
-**Ограничения 1.4.0:**
+**Ограничения 1.5.0:**
 
 - **Образ Docker для Rebecca отклоняется.** Это всё ещё 0.0.x, версия на Python; установите Rebecca 1.x её бинарным установщиком (`rebecca-binary.sh`).
 - **Одна настройка вручную**, когда автоматическая активация невозможна: 3X-UI без `sqlite3`, а также Rebecca с MySQL/MariaDB или без `sqlite3`.
@@ -127,6 +131,8 @@ Row-Template 1.4.0 поставляется с семнадцатью дизай
 - **Значки приложений PasarGuard не показываются.** Страница ничего не загружает с других сайтов, поэтому адрес значка из панели не используется.
 - **Флаг берётся из кода или эмодзи, но не из названия.** Код ISO 3166-1 alpha-2 в имени узла (`TR | Istanbul`, `RU-01`, `GB-LON-1`, `DE`) рисует флаг этой страны, как и эмодзи флага. Названия стран и городов (`Turkey - Istanbul`, `Finland Helsinki`) **не** распознаются и остаются монограммой.
 - **Одна панель на сервер.** Установка обслуживает панель, для которой она выполнена; чтобы обслуживать другую, сначала выполните `row-template uninstall`.
+- **ov-panel не обновляется в реальном времени**, а **ссылки на скачивание OpenVPN пока не выводятся**: страница показывает цифры, отрендеренные панелью, а эндпоинта `/info` у панели нет.
+- **Ovira только определяется.** Страница подписки зашита в саму панель и не может быть заменена; установщик отклоняет её и ничего не меняет.
 
 ## Архитектура
 
@@ -134,7 +140,7 @@ Row-Template 1.4.0 поставляется с семнадцатью дизай
 flowchart TB
   subgraph build ["Build and release"]
     direction LR
-    SRC["src/<br/>runtime, styles, locales,<br/>17 design layouts"] --> BUILD["tools/build.mjs"]
+    SRC["src/<br/>runtime, styles, locales,<br/>19 design layouts"] --> BUILD["tools/build.mjs"]
     BUILD --> ART["One self-contained<br/>HTML file per design,<br/>per panel"]
     ART --> REL["tools/make-release.sh<br/>tarball + SHA256SUMS"]
   end
@@ -145,7 +151,7 @@ flowchart TB
   end
   build -- "GitHub Releases" --> host
   host -- "serves the page" --> BROWSER["Subscriber's browser"]
-  BROWSER -. "live status: ?format=info (3X-UI), /info (PasarGuard, Rebecca)" .-> host
+  BROWSER -. "live status: ?format=info (3X-UI), /info (PasarGuard, Rebecca, IDONT-PANEL)" .-> host
 ```
 
 - **Один файл на дизайн.** `tools/build.mjs` встраивает общий код, переводы, шрифты и генератор QR в макет дизайна и отклоняет макет, в котором нет хотя бы одной нужной коду точки привязки (hook). Затем `tools/verify.mjs` отклоняет файл, который загружает что-либо извне или содержит запрещённую конструкцию.
@@ -165,7 +171,7 @@ flowchart TB
 
 > **Рекомендуемая ОС: Ubuntu 24.04 LTS (x86_64).** Другие современные дистрибутивы Linux могут работать, но не проходили такого же объёма проверок.
 
-**Требования:** сервер с 3X-UI **>= 3.6.0**, PasarGuard **5.x** или Rebecca **1.x** (бинарная установка; образ Docker 0.0.x не поддерживается); root-доступ к нему; `curl`, `tar` и `sha256sum` (есть практически в любой системе Linux). Для автоматической активации в 3X-UI и Rebecca также нужен `sqlite3`.
+**Требования:** сервер с 3X-UI **>= 3.6.0**, PasarGuard **5.x**, Rebecca **1.x** (бинарная установка; образ Docker 0.0.x не поддерживается), ov-panel (primeZdev/ov-panel) или IDONT-PANEL; root-доступ к нему; `curl`, `tar` и `sha256sum` (есть практически в любой системе Linux). Для автоматической активации в 3X-UI и Rebecca также нужен `sqlite3`.
 
 Запустите от имени **root** на сервере, где работает ваша панель:
 
@@ -177,7 +183,7 @@ bash <(curl -fsSL https://github.com/iitzSeriZdev/Row-Template/releases/latest/d
 
 1. Скачивает последний стабильный релиз с GitHub.
 2. Проверяет его контрольную сумму SHA-256 (обязательно — без возможности обойти).
-3. Определяет вашу панель, безопасно распаковывает релиз и устанавливает его в `/etc/3x-ui/sub_templates/row-template` (3X-UI) или `/etc/row-template` (PasarGuard, Rebecca).
+3. Определяет вашу панель, безопасно распаковывает релиз и устанавливает его в `/etc/3x-ui/sub_templates/row-template` (3X-UI) или `/etc/row-template` (PasarGuard, Rebecca, IDONT-PANEL, ov-panel).
 4. При новой установке предлагает выбрать дизайн (Enter оставляет Row).
 5. Запрашивает ваше оформление (название сервиса, ссылка на поддержку, логотип — всё необязательно).
 6. Создаёт и проверяет страницу, а затем, если возможно, активирует её в панели.
@@ -188,7 +194,7 @@ bash <(curl -fsSL https://github.com/iitzSeriZdev/Row-Template/releases/latest/d
 RT_TEMPLATE=editorial bash <(curl -fsSL https://github.com/iitzSeriZdev/Row-Template/releases/latest/download/install.sh)
 ```
 
-На сервере, где работает несколько поддерживаемых панелей, установщик спрашивает, какую обслуживать. Новая установка скриптом (не в интерактивном режиме) на таком сервере **обязана** указать панель через `RT_PANEL` (`3xui`, `pasarguard` или `rebecca`); без него установщик останавливается, ничего не изменив:
+На сервере, где работает несколько поддерживаемых панелей, установщик спрашивает, какую обслуживать. Новая установка скриптом (не в интерактивном режиме) на таком сервере **обязана** указать панель через `RT_PANEL` (`3xui`, `pasarguard`, `rebecca`, `openvpn` или `idont`); без него установщик останавливается, ничего не изменив:
 
 ```bash
 RT_PANEL=pasarguard bash <(curl -fsSL https://github.com/iitzSeriZdev/Row-Template/releases/latest/download/install.sh)
@@ -242,6 +248,12 @@ PasarGuard читает `.env` при запуске, поэтому работ�
 - **Вручную** — с MySQL/MariaDB (или без `sqlite3`): страница всё равно размещается; в панели управления Rebecca откройте **Settings → Subscription → Templates** и задайте **Subscription page template** = `row-template/index.html` и **Custom templates directory** = `/var/lib/rebecca/templates`.
 
 Row-Template поддерживает Rebecca **1.x** — версию на Go, которую Rebecca публикует для бинарной установки (`rebecca-binary.sh`). Образ `rebeccapanel/rebecca` на Docker Hub всё ещё версии 0.0.x на Python, которая не может отрисовать эту страницу; установщик отклоняет её и ничего не меняет. Чтобы использовать Row-Template, установите Rebecca 1.x собственным бинарным установщиком Rebecca (`rebecca-binary.sh`).
+
+**ov-panel.** Панель только для OpenVPN (FastAPI + Jinja2, `ov-panel.service` в `/opt/ov-panel`) рендерит ровно один шаблон — `frontend/templates/subscription.html`. Сгенерированная страница атомарно заменяет этот файл; оригинал сохраняется в каталоге состояния Row-Template (никогда внутри дерева панели), работающая служба один раз перезапускается, а откат или удаление восстанавливают оригинал, пока он ещё побайтно совпадает с сохранённой копией. У панели нет эндпоинта живого статуса, поэтому страница показывает цифры, отрендеренные сервером.
+
+**IDONT-PANEL.** Форк PasarGuard в `/opt/idontpanel` (старый путь `/opt/pasarguardpro`), данные в `/var/lib/idontpanel`. Страница размещается в `<templates>/row-template/index.html` и выбирается помеченым блоком, дописанным в `.env` панели (`CUSTOM_TEMPLATES_DIRECTORY`, `SUBSCRIPTION_PAGE_TEMPLATE`), как в PasarGuard; работающая панель один раз перезапускается, а удаление убирает блок и возвращает `.env` к прежним байтам. Живой статус обновляется с `/<token>/info`, как в PasarGuard.
+
+**Ovira.** Только обнаруживается: её страница подписки вшита в закрытый бинарник и не может быть заменена, поэтому установщик отклоняет её и ничего не меняет.
 
 ## Использование
 

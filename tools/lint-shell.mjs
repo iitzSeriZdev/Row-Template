@@ -5,8 +5,9 @@
  *
  * The scripts are found, not listed: every tracked `*.sh` plus every tracked
  * file whose first line is a sh or bash shebang (installer/bin/row-template has
- * no extension), so a new script is linted without anyone remembering to add
- * it here.
+ * no extension), and the untracked files git does not ignore, so a new script
+ * is linted as soon as it exists on disk, without anyone remembering to add it
+ * here or commit it first.
  *
  * THE GATE IS SEVERITY `error`, where the tree is clean. At `warning` it
  * reports false positives by design: the library is split across files that
@@ -38,7 +39,12 @@ if (version.error || version.status !== 0) {
   fail('ShellCheck was not found on PATH. Install it (see CONTRIBUTING.md) and run again.');
 }
 
-const tracked = spawnSync('git', ['ls-files', '-z'], { cwd: ROOT, encoding: 'utf8' });
+/* Tracked files PLUS untracked files git is not ignoring: a new installer
+   adapter is a plain .sh file on disk long before anyone commits it, and the
+   gate exists to read every branch a typo can hide in. --others without
+   --exclude-standard would also lint build output and scratch directories. */
+const tracked = spawnSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'],
+  { cwd: ROOT, encoding: 'utf8' });
 if (tracked.error || tracked.status !== 0) {
   fail(`could not list the tracked files: ${tracked.stderr || tracked.error}`);
 }

@@ -5,6 +5,169 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.5.0] - Unreleased
+
+The designs, redone. Fifteen of the seventeen designs are rebuilt from the first line of
+CSS to the last, the two that were already finished — **Notebook** and **Meter** — are
+left byte-for-byte as they were, and two new designs, **Superr** and **Dot**, join the
+gallery. Three more panels can serve the page: **ov-panel** (primeZdev/ov-panel, the
+OpenVPN-only panel), **IDONT-PANEL** (durwinam/IDONT-PANEL, a PasarGuard fork) and
+**Ovira** (Erfan-XRay/Ovira), which the installer detects and honestly refuses to touch.
+The installer, the release tooling and the local Linux emulator harness were tightened
+along the way. Row stays the default design.
+
+### Added
+
+- **Two new designs.** **Superr** (order 18) — warm paper, cocoa ink, an orange marker
+  accent and pill buttons: a single comfortable column whose cards lead with the figure
+  that matters. **Dot** (order 19) — a dashboard with a grey dotted-paper ground, a white
+  sheet, ink type and one red accent, led by the status block. Both meet the same
+  contract as every other design (all 79 hooks, five locales, dark and light, RTL, no
+  third-party request) and ship in the same self-contained single HTML file.
+- **New panel: ov-panel (primeZdev/ov-panel), id `openvpn`.** OpenVPN-only panel, FastAPI +
+  Jinja2 (`ov-panel.service`, `/opt/ov-panel`). Every design is built for it in a Jinja2
+  shell; the adapter maps the panel's own page context (`name`, `expiry_date`, `total`,
+  `used`, `is_active`, `ovpn_download_links`) without inventing a split or a zero.
+  `total` NULL stays "limit unknown", the expiry date is read as UTC midnight, `online` is
+  never claimed. Activation replaces `/opt/ov-panel/frontend/templates/subscription.html`
+  atomically with the original kept aside (never in the panel tree) and restarts only a
+  running unit; rollback and uninstall restore the original while its SHA-256 still
+  matches. The panel has no `/info`, so the page is not live-polled
+  (`live.js` `NO_POLL = ['openvpn']`), and the OpenVPN download addresses are carried as
+  hidden data but not drawn as buttons yet.
+- **New panel: IDONT-PANEL (durwinam/IDONT-PANEL), id `idont`.** A PasarGuard fork:
+  `/opt/idontpanel` (legacy `/opt/pasarguardpro`), data in `/var/lib/idontpanel`. The page
+  context is PasarGuard's (`user`, `brand_name`, `links`, `announce`, `apps`), so each
+  design is built with the PasarGuard prelude; activation places the page and appends a
+  marked block to the panel's `.env` (`CUSTOM_TEMPLATES_DIRECTORY`,
+  `SUBSCRIPTION_PAGE_TEMPLATE`), restarting only a running panel. Live refresh polls
+  `/<token>/info` as on PasarGuard (`idont` is in the page runtime's panel list).
+- **Ovira (Erfan-XRay/Ovira), detected and refused.** Its subscription page is compiled
+  into the closed-source Go binary and themed only from its own settings; there is no
+  page file to place. The installer recognises an Ovira host and returns *not applicable*
+  for every change; the builder refuses `ovira`. Recorded in
+  `docs/design/PANEL-OPENVPN-IDONT-OVIRA-DECISIONS.md`.
+- **A local emulator harness for the installer** (`tests/helpers/panel-hosts.mjs`: Git
+  Bash plus shimmed `systemctl`, `sqlite3` and `docker`), used because no VPS, WSL or
+  Docker was available on the development machine. Every installer capability of all
+  five panels is exercised there and its results are recorded in
+  `docs/design/EMULATOR-RESULTS-1.5.0.md`.
+
+### Changed
+
+- **Every design except Notebook and Meter is redone.** The other fifteen — Row, Editorial,
+  Canvas, Prism, Terminal, Pulse, Brutal, Arcade, Sketch, Signature, Saffron, Pulse Nova,
+  Prism Nova, Terminal Nova and Arcade Nova — were rebuilt as new designs: new token
+  sheets, new layouts, new component CSS and new RTL rules. Brutal, Arcade and Sketch take
+  their direction from the Brutal, Arcade and Sketch previews. Notebook and Meter keep
+  their 1.4.0 design untouched: their sources are not edited at all.
+- **Artifact sizes.** Each design is still a single self-contained HTML file, and all
+  nineteen stay under the 280 KiB (286,720-byte) hard ceiling. The 1.5.0 runtime (`live.js`
+  now lists IDONT-PANEL and reads its on-hold duration) adds ≈ 60 bytes to every artifact;
+  the two unchanged designs move only by that (`Notebook` 284,995 → 285,338, `Meter`
+  283,802 → 284,145). Every redesign is close to its 1.4.0 size as well: the largest change
+  is +4,555 B (Terminal) and the smallest headroom in the frozen set is 170 B (Arcade); the
+  table of both releases is printed by the local helper `work/scripts/size-compare.mjs`.
+- **The page runtime recognises two more panels**: `model.js` `PANELS` is now
+  `['pasarguard', 'rebecca', 'idont', 'openvpn']`; `live.js` never starts the poller for
+  `openvpn`, and reads the on-hold duration (`on_hold_expire_duration`) for `idont` as it does
+  for `pasarguard` (`HOLDS_DURATION`).
+- **Docs and galleries** cover nineteen designs and six panel names (five supported, one
+  under research): `docs/src/data/templates.json`, all READMEs, the compatibility matrix
+  (en, fa, ar) and the preview captures.
+
+### Fixed
+
+- **A `{#` selector in a minified stylesheet could break the Jinja2 and pongo2 shells.**
+  The shared redesign sheet opened two narrow-width grids as `@media(min-width:900px){#main{…}}`.
+  PasarGuard's Jinja2 and Rebecca's pongo2 parse the whole shell file, inline CSS included,
+  and read `{#` as a template comment. The minifier now keeps a space between a brace and a
+  `#` selector (`{ #main`), and the generated shells build again for every design.
+- **An install on a panel whose store is incomplete validated each shell twice.**
+  `rt_stage_template_store`, the misplaced-store repair and `rt_set_dist` run
+  `rt_validate_template` and then `rt_artifact_fits_panel`, which ran the structural gate again
+  through the panel's `*_shell_ok` helper. The second, redundant pass is skipped (`validated`
+  argument); the prelude, autoescape and dialect checks still run. Measured on the Git Bash
+  emulator host: 690 ms → 161 ms per shell for the fits check (≈ 10 s saved per store staging of
+  19 designs); the Linux emulator stays in the low milliseconds.
+- **The preview capture refused a freshly built tree.** Its staleness preflight compared
+  artifact mtimes against the newest file under `src/`, but the build skips files whose bytes are
+  already current, so an unchanged artifact kept an old mtime. The preflight now rebuilds each
+  design in memory and requires the file on disk to be byte-identical to the current sources.
+- **The pongo2 harness and the preview fixture server failed on a Windows host whose inherited
+  `TEMP` names a missing directory** (`go: creating work dir … The system cannot find the file
+  specified`). Both now hand Go a valid `GOTMPDIR`.
+- **The design-redesign pass corrected two undefined tokens** (`--accent`/`--on-accent` on the
+  new themes, `--pi` set by `render.js`), and the pulse/signature gauges are stretched to the
+  full column (`.bar-row`/`#bar-slot{flex:1}`-equivalent `align-self:stretch`) after the
+  common-Poster centring left them shrink-wrapped.
+- **The frozen-set tests now pin nineteen artifacts** rather than seventeen: the lock tables
+  and the per-file `Object.keys(locked).length` checks across the adapters, contract, panels and
+  fixture suites were updated together; `node tools/rebaseline.mjs` confirms every lock matches
+  the build.
+- **The snapshot readers could not read the panel record from a format-2 snapshot.**
+  `rt_backup_panel_state`, `rt_backup_panel_selection`, `rt_backup_panel_files`,
+  `rt_backup_panel_meta_check` and `rt_backup_panel_aux` looked for the record only at
+  `<dir>/panels/<panel>/`, which is where format-2 snapshots keep it — but the live staging tree
+  (`$RT_PANEL_STAGE`) is flat (`<stage>/<panel>/`), so during a transaction's capture and during
+  the post-rollback confirmation they always answered "not touched". Restore still worked
+  because it reads a snapshot, not the stage. Both callers now go through `rt_backup_panel_dir`,
+  which resolves `panels/<panel>` when present and falls back to `<panel>`; a new
+  `tests/installer-layout-readers.test.mjs` pins both layouts and the "not touched" answer.
+- **The ov-panel saved original is now write-once.** A capture that saw a page which was neither
+  Row-Template's nor the saved original (an operator's edit, or a panel upgrade's new template)
+  overwrote `$RT_ROOT/saved/ov-panel-subscription.html` with it, which then passed
+  `install_template`'s "byte-identical to the original" check and let the page be replaced.
+  The first capture saves the original, later captures keep it; an edited page is now refused
+  by `install_template` and by `restore_state`, and the saved original stays intact.
+- **An on-hold subscription on IDONT-PANEL lost its duration on a live refresh.** `live.js`
+  read `on_hold_expire_duration` only for PasarGuard, so the first `/info` repaint turned an
+  IDONT-PANEL on-hold account ("Starts on first connection, valid for 30 days") into "Expiry
+  date unavailable". The column is now read for `idont` as well (`HOLDS_DURATION`), matching
+  what the server-rendered IDONT page already shows; new tests cover the `/info` address, the
+  on-hold rule and the parse refusal for `idont`, and that an ov-panel page never starts a
+  poller.
+- **The docs site builds again with the nineteenth design.** `docs/` builds cleanly (37 pages, all
+  19 designs in the gallery with 19 preview pairs, no empty metadata cells) and the READMEs name
+  the two new panels (badge, install path, live-status diagram). `tools/lint-shell.mjs` now also
+  lints untracked shell scripts, so a new panel adapter is checked before anyone commits it.
+
+### Known limitations
+
+- ov-panel has no live refresh, and its OpenVPN download links are not drawn yet.
+- Ovira is detected only; its page cannot be replaced.
+- IDONT-PANEL's own name and support link are not read from its database at install.
+- As before: PasarGuard application icons are not shown, the panel-branding offer reads
+  SQLite only, PasarGuard's page title and Clash templates are not produced, Rebecca's
+  Docker image (0.0.x) is refused, and Rebecca on MySQL/MariaDB needs its one setting.
+
+### Development
+
+- `tests/panel-support.test.mjs` now checks the docs matrix and the five READMEs against
+  the installer for all five supported panels.
+- New adapter, prelude and installer tests for `openvpn` and `idont`; the Ovira adapter
+  keeps the detect-only contract.
+- The twelve token-driven redesigns share one CSS optimisation pass (`work/redesign/optimize.mjs`)
+  that drops a theme declaration the shared floor already sets, merges identical bodies and hoists
+  repeated declarations; re-checked for all 12 themes with `work/redesign/verify-now.mjs`: 0
+  cascade differences. Brutal, Arcade, Sketch, Superr and Dot keep their own component sheets; a
+  headless Chromium CSSOM pass (`work/scripts/cssom-check.mjs`) confirms ~230 rules / ~2,300
+  declarations per sheet are accepted and the key computed styles land. The byte-locks were
+  re-pinned with `node tools/rebaseline.mjs --write`; every core design is still under the
+  280 KiB ceiling.
+- Local emulator results for the installer: see `docs/design/EMULATOR-RESULTS-1.5.0.md`
+  (38/38: openvpn 19, idont 11, ovira 8).
+
+### Upgrading
+
+- From **1.3.x or 1.4.0**, on any existing panel: run `row-template update`. Your design
+  choice, branding and panel wiring are kept. Redesigned designs change their look on the
+  next update — that is the point of 1.5.0 — and Notebook and Meter keep their design as it
+  was (they differ from 1.4.0 only by the shared runtime, ≈ 60 bytes).
+- To serve ov-panel or IDONT-PANEL, run the installer on that panel's server;
+  `RT_PANEL=openvpn` or `RT_PANEL=idont` when a script needs to name the panel.
+- The manager and the `row-template` command keep their interface.
+
 ## [1.4.0] - 2026-09-28
 
 Every country's flag, on every platform. On PasarGuard, the applications and

@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  为 <a href="https://github.com/MHSanaei/3x-ui">3X-UI</a>、<a href="https://github.com/PasarGuard/panel">PasarGuard</a> 和 <a href="https://github.com/rebeccapanel/Rebecca">Rebecca</a> 面板打造的精致、自包含的订阅页面 —— 十七种设计，每种都是一个 HTML 文件，完全白标（white-label），订阅者打开的页面不会向任何第三方发出请求。
+  为 <a href="https://github.com/MHSanaei/3x-ui">3X-UI</a>、<a href="https://github.com/PasarGuard/panel">PasarGuard</a> 和 <a href="https://github.com/rebeccapanel/Rebecca">Rebecca</a>、<a href="https://github.com/primeZdev/ov-panel">ov-panel</a> 和 <a href="https://github.com/durwinam/IDONT-PANEL">IDONT-PANEL</a> 面板打造的精致、自包含的订阅页面 —— 十九种设计，每种都是一个 HTML 文件，完全白标（white-label），订阅者打开的页面不会向任何第三方发出请求。
 </p>
 
 <p align="center">
@@ -19,7 +19,7 @@
 <p align="center">
   <a href="LICENSE"><img alt="License" src="https://img.shields.io/github/license/iitzSeriZdev/Row-Template"></a>
   <a href="https://github.com/iitzSeriZdev/Row-Template/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/iitzSeriZdev/Row-Template?sort=semver"></a>
-  <img alt="Panels" src="https://img.shields.io/badge/panels-3X--UI%20%7C%20PasarGuard%20%7C%20Rebecca-informational">
+  <img alt="Panels" src="https://img.shields.io/badge/panels-3X--UI%20%7C%20PasarGuard%20%7C%20Rebecca%20%7C%20ov-panel%20%7C%20IDONT--PANEL-informational">
   <img alt="Platform" src="https://img.shields.io/badge/platform-Linux-lightgrey">
   <a href="https://iitzseridev.github.io/Row-Template/"><img alt="Documentation" src="https://img.shields.io/badge/docs-GitHub%20Pages-blue"></a>
 </p>
@@ -44,13 +44,13 @@
 
 - **隐私优先。** 订阅者打开的页面不会向任何第三方发出请求。二维码在页面内生成，你的品牌信息以文本形式注入 —— 从不执行，也从不发送到任何地方。
 - **真正的白标。** 你的服务名称、你的支持链接、你的徽标。所呈现的页面上没有任何内容标明 Row-Template。
-- **十七种设计，每种一个文件。** 选择适合你服务的外观。所有设计在每个受支持的面板上都共享相同的功能、语言和安全检查。
+- **十九种设计，每种一个文件。** 选择适合你服务的外观。所有设计在每个受支持的面板上都共享相同的功能、语言和安全检查。
 - **为你的订阅者而设计。** 实时显示用量和到期时间，一键导入常用应用，以及可搜索的单独配置列表，便于手动添加单个服务器。
-- **运维安全。** 经校验和验证的发布、任何一步失败都会把面板精确恢复原状的事务式激活，以及一条命令即可回滚。它从不修补你的面板：在 3X-UI 上只修改一项设置（`subThemeDir`），在 PasarGuard 上向 `.env` 追加一个带标记的块，在 Rebecca 上设置订阅设置中的两个字段。
+- **运维安全。** 经校验和验证的发布、任何一步失败都会把面板精确恢复原状的事务式激活，以及一条命令即可回滚。它从不修补你的面板：在 3X-UI 上只修改一项设置（`subThemeDir`），在 PasarGuard 和 IDONT-PANEL 上向 `.env` 追加一个带标记的块，在 Rebecca 上设置订阅设置中的两个字段，在 ov-panel 上替换一个模板文件并保留、恢复其原始版本。
 
 ## 设计
 
-Row-Template 1.4.0 提供十七种设计，默认设计为 Row。
+Row-Template 1.5.0 提供十九种设计，默认设计为 Row。
 
 <table>
   <tr>
@@ -77,12 +77,14 @@ Row-Template 1.4.0 提供十七种设计，默认设计为 Row。
   <tr>
     <td align="center"><img src="docs/public/previews/meter-mobile.webp" width="150" alt="Meter"><br><sub>Meter</sub></td>
     <td align="center"><img src="docs/public/previews/notebook-mobile.webp" width="150" alt="Notebook"><br><sub>Notebook</sub></td>
+    <td align="center"><img src="docs/public/previews/superr-mobile.webp" width="150" alt="Superr"><br><sub>Superr</sub></td>
+    <td align="center"><img src="docs/public/previews/dot-mobile.webp" width="150" alt="Dot"><br><sub>Dot</sub></td>
   </tr>
 </table>
 
 <sub>预览图使用项目自带的示例数据渲染。每种设计的桌面端和移动端预览见<a href="https://iitzseridev.github.io/Row-Template/templates/">模板画廊</a>。</sub>
 
-可以在全新的交互式安装时选择设计，在脚本安装时设置 `RT_TEMPLATE`，或之后在管理器中更改（**Reconfigure branding → Template**）。更新会保留你的选择。`RT_TEMPLATE` 的取值为 `row`、`editorial`、`canvas`、`prism`、`terminal`、`pulse`、`brutal`、`arcade`、`sketch`、`signature`、`saffron`、`pulsenova`、`prismnova`、`terminalnova`、`arcadenova`、`meter` 和 `notebook`。
+可以在全新的交互式安装时选择设计，在脚本安装时设置 `RT_TEMPLATE`，或之后在管理器中更改（**Reconfigure branding → Template**）。更新会保留你的选择。`RT_TEMPLATE` 的取值为 `row`、`editorial`、`canvas`、`prism`、`terminal`、`pulse`、`brutal`、`arcade`、`sketch`、`signature`、`saffron`、`pulsenova`、`prismnova`、`terminalnova`、`arcadenova`、`meter`、`notebook`、`superr` 和 `dot`。
 
 ## 功能特性
 
@@ -114,10 +116,12 @@ Row-Template 1.4.0 提供十七种设计，默认设计为 Row。
 | [3X-UI](https://github.com/MHSanaei/3x-ui) (MHSanaei) | ✅ 已支持 | 需要 **>= 3.6.0** 版本 |
 | [PasarGuard](https://github.com/PasarGuard/panel) | ✅ 自 1.3.0 起支持 | PasarGuard **5.x** —— 官方 Docker 安装或源码安装（`pasarguard.service`） |
 | [Rebecca](https://github.com/rebeccapanel/Rebecca) | ✅ 自 1.3.0 起支持 | Rebecca **1.x**，即 Go 版本（Rebecca 的二进制安装）。使用 SQLite 和 `sqlite3` 时自动激活；使用 MySQL/MariaDB 时需在控制台中填写一项设置。**不支持：** Docker 镜像，它仍是 Rebecca 0.0.x（Python 版本）—— 安装程序会拒绝它且不做任何更改 |
+| [ov-panel](https://github.com/primeZdev/ov-panel) (primeZdev) | ✅ 自 1.5.0 起支持 | 仅支持 OpenVPN 的面板 **ov-panel**（FastAPI + Jinja2，`ov-panel.service`）。激活会先保存原始文件，再替换面板唯一渲染的模板（`frontend/templates/subscription.html`），并重启正在运行的服务。该面板没有实时状态接口，因此页面显示服务器渲染的数据；OpenVPN 下载链接暂未绘制 |
+| [IDONT-PANEL](https://github.com/durwinam/IDONT-PANEL) | ✅ 自 1.5.0 起支持 | PasarGuard 的分支，安装在 `/opt/idontpanel`（或 `/opt/pasarguardpro`），数据位于 `/var/lib/idontpanel`。使用与 PasarGuard 相同的 Jinja2 页面上下文，通过其 `.env` 激活 |
 
-三个面板使用三种不同的模板引擎 —— Go `html/template`、Jinja2 和 pongo2 —— 因此每种设计都会为每个面板分别构建，并用该面板真实的引擎渲染来测试每个版本。安装程序会检测服务器上是哪一个面板；如果有多个，它会询问你（或读取 `RT_PANEL`）。**支持**意味着该面板具备全部七项能力 —— 检测、安装、激活、校验、备份、还原和卸载 —— 并且每一项都由测试套件覆盖。各面板的详细信息见[兼容性](https://iitzseridev.github.io/Row-Template/compatibility/)。
+受支持的面板使用三种不同的模板引擎 —— Go `html/template`（3X-UI）、Jinja2（PasarGuard、IDONT-PANEL、ov-panel）和 pongo2（Rebecca）—— 因此每种设计都会为每个引擎分别构建，并用该面板真实的引擎渲染来测试每个版本。安装程序会检测服务器上是哪一个面板；如果有多个，它会询问你（或读取 `RT_PANEL`）。**支持**意味着该面板具备全部七项能力 —— 检测、安装、激活、校验、备份、还原和卸载 —— 并且每一项都由测试套件覆盖。各面板的详细信息见[兼容性](https://iitzseridev.github.io/Row-Template/compatibility/)。
 
-**1.4.0 的限制：**
+**1.5.0 的限制：**
 
 - **Rebecca 的 Docker 镜像会被拒绝。** 它仍是 0.0.x，即 Python 版本；请用其二进制安装程序（`rebecca-binary.sh`）安装 Rebecca 1.x。
 - **无法自动激活时需手动设置一项：** 没有 `sqlite3` 的 3X-UI，以及使用 MySQL/MariaDB 或没有 `sqlite3` 的 Rebecca。
@@ -126,6 +130,8 @@ Row-Template 1.4.0 提供十七种设计，默认设计为 Row。
 - **不显示 PasarGuard 应用图标。** 页面不会从其他站点加载任何内容，因此不使用面板中设置的图标地址。
 - **旗帜来自国家代码或旗帜表情，而不是名称。** 节点名中的 ISO 3166-1 alpha-2 代码（`TR | Istanbul`、`RU-01`、`GB-LON-1`、`DE`）会绘制该国旗帜，旗帜表情同样如此。国家**名称**和城市**名称**（`Turkey - Istanbul`、`Finland Helsinki`）**不会**被推断，仍显示首字母徽章。
 - **每台服务器一个面板。** 一次安装只为安装时所选的面板提供页面；若要改为另一个面板，请先运行 `row-template uninstall`。
+- **ov-panel 没有实时刷新**，且 **OpenVPN 下载链接暂未绘制**：页面只显示面板渲染的数据，面板本身没有 `/info` 接口。
+- **Ovira 仅支持检测。** 其订阅页面编译在面板二进制中，无法替换；安装程序会拒绝它且不做任何更改。
 
 ## 架构
 
@@ -133,7 +139,7 @@ Row-Template 1.4.0 提供十七种设计，默认设计为 Row。
 flowchart TB
   subgraph build ["Build and release"]
     direction LR
-    SRC["src/<br/>runtime, styles, locales,<br/>17 design layouts"] --> BUILD["tools/build.mjs"]
+    SRC["src/<br/>runtime, styles, locales,<br/>19 design layouts"] --> BUILD["tools/build.mjs"]
     BUILD --> ART["One self-contained<br/>HTML file per design,<br/>per panel"]
     ART --> REL["tools/make-release.sh<br/>tarball + SHA256SUMS"]
   end
@@ -144,7 +150,7 @@ flowchart TB
   end
   build -- "GitHub Releases" --> host
   host -- "serves the page" --> BROWSER["Subscriber's browser"]
-  BROWSER -. "live status: ?format=info (3X-UI), /info (PasarGuard, Rebecca)" .-> host
+  BROWSER -. "live status: ?format=info (3X-UI), /info (PasarGuard, Rebecca, IDONT-PANEL)" .-> host
 ```
 
 - **每种设计一个文件。** `tools/build.mjs` 将共享的运行时代码、翻译、字体和二维码生成器内联到设计的布局中，并拒绝缺少任何运行时所需钩子（hook）的布局。随后 `tools/verify.mjs` 会拒绝任何加载远程资源或包含禁用结构的文件。
@@ -164,7 +170,7 @@ flowchart TB
 
 > **推荐操作系统：Ubuntu 24.04 LTS (x86_64)。** 其他较新的 Linux 发行版或许也能运行，但未经过同等程度的验证覆盖。
 
-**环境要求：** 运行 3X-UI **>= 3.6.0**、PasarGuard **5.x** 或 Rebecca **1.x**（二进制安装；不支持 0.0.x 的 Docker 镜像）的服务器；该服务器的 root 权限；以及 `curl`、`tar` 和 `sha256sum`（几乎所有 Linux 系统都自带）。在 3X-UI 和 Rebecca 上自动激活还需要 `sqlite3`。
+**环境要求：** 运行 3X-UI **>= 3.6.0**、PasarGuard **5.x**、Rebecca **1.x**（二进制安装；不支持 0.0.x 的 Docker 镜像）、ov-panel（primeZdev/ov-panel）或 IDONT-PANEL 的服务器；该服务器的 root 权限；以及 `curl`、`tar` 和 `sha256sum`（几乎所有 Linux 系统都自带）。在 3X-UI 和 Rebecca 上自动激活还需要 `sqlite3`。
 
 在托管你的面板的服务器上以 **root** 身份运行：
 
@@ -176,7 +182,7 @@ bash <(curl -fsSL https://github.com/iitzSeriZdev/Row-Template/releases/latest/d
 
 1. 从 GitHub 下载最新的稳定版本。
 2. 校验其 SHA-256 校验和（强制 —— 无法绕过）。
-3. 检测你的面板，安全地解压发布包并安装到 `/etc/3x-ui/sub_templates/row-template`（3X-UI）或 `/etc/row-template`（PasarGuard、Rebecca）。
+3. 检测你的面板，安全地解压发布包并安装到 `/etc/3x-ui/sub_templates/row-template`（3X-UI）或 `/etc/row-template`（PasarGuard、Rebecca、IDONT-PANEL、ov-panel）。
 4. 全新安装时显示设计选择器（按 Enter 保留 Row）。
 5. 提示你设置品牌信息（服务名称、支持链接、徽标 —— 均为可选）。
 6. 生成并验证页面，然后在可能的情况下在面板中激活它。
@@ -187,7 +193,7 @@ bash <(curl -fsSL https://github.com/iitzSeriZdev/Row-Template/releases/latest/d
 RT_TEMPLATE=editorial bash <(curl -fsSL https://github.com/iitzSeriZdev/Row-Template/releases/latest/download/install.sh)
 ```
 
-在运行多个受支持面板的服务器上，安装程序会询问要为哪一个提供页面。在这样的服务器上用脚本（非交互式）全新安装时，**必须**用 `RT_PANEL`（`3xui`、`pasarguard` 或 `rebecca`）指定面板；否则安装程序会在做任何更改之前停止：
+在运行多个受支持面板的服务器上，安装程序会询问要为哪一个提供页面。在这样的服务器上用脚本（非交互式）全新安装时，**必须**用 `RT_PANEL`（`3xui`、`pasarguard`、`rebecca`、`openvpn` 或 `idont`）指定面板；否则安装程序会在做任何更改之前停止：
 
 ```bash
 RT_PANEL=pasarguard bash <(curl -fsSL https://github.com/iitzSeriZdev/Row-Template/releases/latest/download/install.sh)
@@ -241,6 +247,12 @@ PasarGuard 在启动时读取 `.env`，因此正在运行的面板会重启一�
 - **手动：** 使用 MySQL/MariaDB（或没有 `sqlite3`）时：页面仍会放好；在 Rebecca 控制台中打开 **Settings → Subscription → Templates**，把 **Subscription page template** 设为 `row-template/index.html`，把 **Custom templates directory** 设为 `/var/lib/rebecca/templates`。
 
 Row-Template 支持 Rebecca **1.x**，即 Rebecca 为其二进制安装（`rebecca-binary.sh`）发布的 Go 版本。Docker Hub 上的 `rebeccapanel/rebecca` 镜像仍是 0.0.x 的 Python 版本，无法渲染此页面；安装程序会拒绝它且不做任何更改。要使用 Row-Template，请用 Rebecca 自带的二进制安装程序（`rebecca-binary.sh`）安装 Rebecca 1.x。
+
+**ov-panel。** 仅支持 OpenVPN 的面板（FastAPI + Jinja2，`ov-panel.service`，位于 `/opt/ov-panel`）只渲染一个模板：`frontend/templates/subscription.html`。生成的页面会原子性地替换该文件；原始文件保存在 Row-Template 状态目录中（绝不在面板目录树内），正在运行的服务会重启一次，回滚或卸载会在原始文件仍与保存副本逐字节一致时恢复它。该面板没有实时状态接口，因此页面只显示服务器渲染的数据。
+
+**IDONT-PANEL。** PasarGuard 的分支，位于 `/opt/idontpanel`（旧路径 `/opt/pasarguardpro`），数据在 `/var/lib/idontpanel`。页面放置于 `<templates>/row-template/index.html`，并通过追加到面板 `.env` 的带标记块（`CUSTOM_TEMPLATES_DIRECTORY`、`SUBSCRIPTION_PAGE_TEMPLATE`）被选中，与 PasarGuard 相同；运行中的面板会重启一次，卸载会移除该块并把 `.env` 精确恢复到原来的字节。实时状态像 PasarGuard 一样从 `/<token>/info` 刷新。
+
+**Ovira。** 仅支持检测：其订阅页面编译在闭源二进制中，无法替换，因此安装程序会拒绝它且不做任何更改。
 
 ## 使用
 

@@ -64,8 +64,8 @@ test('the Rebecca shell assembles for every template, with no token left', () =>
   }
 });
 
-test('all three panels assemble, and Rebecca is one of them', () => {
-  assert.deepEqual(buildablePanelIds(), ['3xui', 'pasarguard', 'rebecca']);
+test('every buildable panel assembles, and Rebecca is one of them', () => {
+  assert.deepEqual(buildablePanelIds(), ['3xui', 'pasarguard', 'rebecca', 'openvpn', 'idont']);
   assert.equal(emitterFor('rebecca'), 'pongo2');
   assert.equal(assembleShell('rebecca', 'row').emitter, 'pongo2');
 });
@@ -318,7 +318,7 @@ test('the 17 frozen 3X-UI artifacts are byte-identical to their locks', async ()
     const id = m[2] === 'Row' ? 'row' : m[2] === 'Pulse Nova' ? 'pulsenova' : m[2].toLowerCase();
     locked[id] = +m[1];
   }
-  assert.equal(Object.keys(locked).length, 17);
+  assert.equal(Object.keys(locked).length, 19);
   for (const id of templateIds()) {
     assert.equal(Buffer.byteLength(build(true, id).html, 'utf8'), locked[id], id + ' must not move');
   }
