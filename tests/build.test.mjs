@@ -137,10 +137,10 @@ test('the default (Row) build is byte-locked to the v1.1.0 artifact', () => {
   const bytes = Buffer.byteLength(html, 'utf8');
   const sha = createHash('sha256').update(html).digest('hex');
 
-  assert.equal(bytes, 284019, 'Row artifact changed size; byte-lock violated');
+  assert.equal(bytes, 284018, 'Row artifact changed size; byte-lock violated');
   assert.equal(
     sha,
-    '0eac7cdfe68958822054fa3c46192f9686664f94b44c73a65dc831f6478e4cff',
+    '5aec090b1d7576f8f1695b1530f8b26378ecc546017ae998b35874ed52865035',
     'Row artifact changed content; byte-lock violated',
   );
 
@@ -242,11 +242,11 @@ test('the editorial layout satisfies the hook contract, shares the Row runtime, 
 test('the editorial artifact is byte-locked to the approved magazine design', () => {
   const html = build(true, 'editorial').html;
   const bytes = Buffer.byteLength(html, 'utf8');
-  assert.equal(bytes, 285490, 'Editorial artifact changed size; byte-lock violated');
+  assert.equal(bytes, 285489, 'Editorial artifact changed size; byte-lock violated');
   const sha = createHash('sha256').update(html).digest('hex');
   assert.equal(
     sha,
-    '1f9a802b407fb7a84a276acf0c62c818c486a8b439b6b67cceb9562f51c38237',
+    'f4b5521e403184410ad467ea99589b83d342e6b8a703f21a7a197416e6c4dac7',
     'Editorial artifact changed content; byte-lock violated',
   );
 });
@@ -638,9 +638,9 @@ test('the saffron artifact names its own design, satisfies the hook contract, an
 test('the canvas artifact is byte-locked to the approved design', () => {
   const html = build(true, 'canvas').html;
   const bytes = Buffer.byteLength(html, 'utf8');
-  assert.equal(bytes, 283402, 'Canvas artifact changed size; byte-lock violated');
+  assert.equal(bytes, 283401, 'Canvas artifact changed size; byte-lock violated');
   const sha = createHash('sha256').update(html).digest('hex');
-  assert.equal(sha, 'ea6423a716b2a6d2ff8807dd43ba03c848bb580e94d57197fb33ed8f49403aa8', 'Canvas artifact changed content; byte-lock violated');
+  assert.equal(sha, '5ff8bf80dc1fc5740eafac8a3efbb161561263c207990a38de3ca2a9b28b7b02', 'Canvas artifact changed content; byte-lock violated');
 });
 
 /* Prism owns its layout: the faceted sheet is its own document, so the
@@ -749,11 +749,11 @@ test('the pulsenova layout satisfies the hook contract, shares the Row runtime, 
 test('the pulsenova artifact is byte-locked to the approved dashboard design', () => {
   const html = build(true, 'pulsenova').html;
   const bytes = Buffer.byteLength(html, 'utf8');
-  assert.equal(bytes, 284806, 'Pulse Nova artifact changed size; byte-lock violated');
+  assert.equal(bytes, 284805, 'Pulse Nova artifact changed size; byte-lock violated');
   const sha = createHash('sha256').update(html).digest('hex');
   assert.equal(
     sha,
-    'dd5915ea344d30435b18eb48cddcfbdbdc6c717b93740c0089257f0a4ec314ea',
+    '402e84ca130ba2c1db35673316933b0fd0046f0398b781bd68125c29671cbbcf',
     'Pulse Nova artifact changed content; byte-lock violated',
   );
 });
@@ -979,21 +979,21 @@ test('the arcadenova cabinet satisfies the hook contract, shares the Row runtime
    asserts both the artifact's exact byte length and its full SHA-256 through
    the same build() the CLI and the release generator use. */
 const FROZEN_ARTIFACTS = [
-  ['prism', 285027, 'd54ae50557da7e5a35633c71892bf318f17f31ebfd2d7f622a789b8987d8651c'],
-  ['terminal', 285687, '32128002a42946e8694f33c69b277ecb2485548a84bcc10d2f48f5139ce307e9'],
-  ['pulse', 284602, '7555582226361d774dc8bc1a0b0e3da530354d218c2fa62859dc90ad88469684'],
-  ['brutal', 286361, '44ea53effd2a79ef4c70a65d84e8b1797bd452330f2fc2f43570b42c8ae7792a'],
-  ['arcade', 286550, 'c703a046e698952b9e13826073055be178beac3c801cd1367f29ed9e367d9f01'],
-  ['sketch', 286203, 'dc4a50a28c3c51b7e924b6607a4c34cf58fef09425872fa96db6652c747f2c06'],
-  ['signature', 285818, '366a86c46f0949a7b9b783363bf2939cd3123eede12d763c54fc878b67247664'],
-  ['saffron', 284936, '99a7a590ddaa86a9217319622c854e32f51aa60f6edba043b4c8922aad6bdba3'],
-  ['prismnova', 284177, '1ff6ada3bd3d29a495ac4a43c3206a55711a39a918b267c59410abf85d231286'],
-  ['terminalnova', 284654, 'c479243ab19cd34b8e502b360fd35a1144d3cf1c14fb909b650e54fd5e52502d'],
-  ['arcadenova', 285617, '66f3ab43ee9fe5949d7cae1c102664528ad8cc52e3137dcdab2530549f28191c'],
-  ['meter', 284145, 'c3cdfc603165d1e79c83d3d4d1516fb8269e4c7d9866ebbdde36134d6e1bf3dc'],
-  ['notebook', 285338, '6a9e8f5ff2d3c9fb17ec6055486e7b345363888333cadb399dd78ea7fbcb7e98'],
-  ['superr', 285267, '061b115f500955f7ef6298e7ee6753e34821b830f2181864c76df8042d691bb5'],
-  ['dot', 285023, 'd6f59beaf2657d373f595d739112708892f1b487f3b06db94d8a7b35663bd0b7'],
+  ['prism', 285026, '59cd3c7494e4e02da525799575b5250a1c4028bfd1f5a391e3f570d5008488c3'],
+  ['terminal', 285686, '3f20bacfdbca22ede980583c4eafc3c61616fda622ecea8aaa257dd7d9ffaba5'],
+  ['pulse', 284601, '688e502d819139e2c99826760a25b6ed9106df2bbdb5949eaeff06b0a3004623'],
+  ['brutal', 286582, '7fdf29b39f2d545d7059c1d7e1f313041732193c59f21f00f7a0b8f930ba569f'],
+  ['arcade', 286549, '7ef0b42e1408bf1d18878f5003cfc5ee21171bbf65071bffe5c5f6c5ae3d630f'],
+  ['sketch', 286207, '9374c64c5eb2dc14686d1e75488e793c21977d65590967342d6ed479b95818bf'],
+  ['signature', 285817, 'bf242a209dd857c693fd88481d50925fa70f1b4e2ac21dc8afcbff5ab5bb805b'],
+  ['saffron', 284935, '1a19826c67b04a1597d882926e000c88b7757a7c7a55cb39d9664c41990bdf31'],
+  ['prismnova', 284176, '309fd83ebb60f43f0975dbb12a388a7e5664cb600ce9c98671567e25fe120e80'],
+  ['terminalnova', 284653, '7220977c2d7ce33bddfb90d7785a4ef8931a4919a573467d3574ed873ea32e4e'],
+  ['arcadenova', 285616, 'e49d45344672f689aaf2a9777ad2acc5b3a577478a61fc1c550154a16c806334'],
+  ['meter', 284143, '1b57b2479e3e8ae8b48e3ef01e71d27ab1fa498d078909d85766e4ecdce14d97'],
+  ['notebook', 285336, 'cdbd1c586dce6af3a172402740edf57a327476e88101aa77b1e98144745bf1c8'],
+  ['superr', 285264, 'c02f01d4db201208a8b8ccf894d18e9cc4b8a3acb4fdb0b95178fe32766bfa37'],
+  ['dot', 285022, '23df23957fbae5d498331d9b379754df12d51d1fb25d0b20be23af86d24fca92'],
 ];
 
 for (const [id, bytes, sha] of FROZEN_ARTIFACTS) {

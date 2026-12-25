@@ -24,34 +24,18 @@
   opacity: 0.75;
   white-space: normal;
   overflow-wrap: anywhere;
+  inline-size: 100%;
 }
 
 /* In a template whose row header is a line of name and tag, the description
    and the download link still start lines of their own. */
-.client-head:has(> .client-desc),
-.client-head:has(> .client-dl) {
-  flex-wrap: wrap;
-}
+.client-head:has(> .client-desc),.client-head:has(> .client-dl){flex-wrap:wrap}
+.client-dl{inline-size:fit-content;flex-basis:100%;justify-self:start;margin-block-start:.125rem;font-size:var(--fs-caption,.8125rem)}
 
-.client-desc {
-  inline-size: 100%;
-}
+/* A panel list of up to seven platforms wraps instead of cutting its labels. */
+#platform-tabs:has(> :nth-child(5)){flex-wrap:wrap}
+#platform-tabs:has(> :nth-child(5)) > [role="tab"]{min-inline-size:max-content}
 
-.client-dl {
-  inline-size: fit-content;
-  flex-basis: 100%;
-  justify-self: start;
-  margin-block-start: 0.125rem;
-  font-size: var(--fs-caption, 0.8125rem);
-}
-
-/* A panel's list can name up to seven platforms. A tab strip designed for four
-   wraps onto a second line rather than cutting its labels down to a letter;
-   with four tabs or fewer nothing here applies. */
-#platform-tabs:has(> :nth-child(5)) {
-  flex-wrap: wrap;
-}
-
-#platform-tabs:has(> :nth-child(5)) > [role="tab"] {
-  min-inline-size: max-content;
-}
+/* A closed dropdown is display:none even where the .menu rule sets display. */
+.menu{display:block}
+.menu[hidden]{display:none}

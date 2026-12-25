@@ -5,6 +5,28 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- **The theme and language menus were clipped to their first row on sixteen designs.**
+  The header bar (`.stripe`) hid everything outside its own box (`overflow:hidden`), so the
+  absolutely positioned dropdown opened under the trigger and was cut off after the first
+  item — "System" — leaving the rest of the theme list and the whole language list
+  unreachable. The header bar now lets its dropdowns overflow (`overflow:visible`) in all
+  sixteen designs that use it (Row included; Meter and Notebook always worked), and a closed
+  menu is explicitly `display:none` so it can never add stray space to the header. Checked
+  by hit-testing every item of both menus on all 19 designs × dark/light × English/Persian:
+  every row opens, sits inside the viewport and closes again.
+- **Client (configuration) names were unreadable in some designs.** **Brutal** painted dark
+  ink on dark surfaces after the dark theme was introduced: its surfaces switched with the
+  theme but its foregrounds did not. Foregrounds now come from a theme-aware pair
+  (`--paper` / `--on-paper` / `--text`), and the brand-mark monogram follows the surface.
+  **Sketch** never defined `--ink` for its dark theme, so every `var(--ink)` foreground fell
+  back to black; the dark theme now sets it, and the yellow-surface controls (quiet button,
+  selected tab, open trigger) keep dark ink in both themes. **Superr**'s toast text now uses a
+  fixed light colour instead of the theme background.
+
 ## [1.5.0] - 2026-12-25
 
 The designs, redone. Fifteen of the seventeen designs are rebuilt from the first line of
