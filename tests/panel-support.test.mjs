@@ -1,11 +1,15 @@
 /* What each panel's support status really is, and that the documentation says
  * exactly that.
  *
- * The release packages a page shell for every panel in the registry (3X-UI,
- * PasarGuard, Rebecca), and RT_PANEL_IDS names all three. Neither makes a panel
- * supported. Support means the installer can find the panel, install onto it,
- * activate, verify and roll back -- so the status is read from the installer
- * itself, and every README and compatibility page is checked against it:
+ * The closed panel enum RT_PANEL_IDS names six panels (3xui pasarguard rebecca
+ * openvpn idont ovira). Since 1.5.0 the release builds a page shell and the
+ * installer implements all seven capabilities for five of them (3X-UI,
+ * PasarGuard, Rebecca, ov-panel, IDONT PANEL); Ovira is DETECTED ONLY -- its
+ * adapter answers detection and refuses every change ("under research").
+ * Neither the enum nor a shell makes a panel supported. Support means the
+ * installer can find the panel, install onto it, activate, verify and roll
+ * back -- so the status is read from the installer itself, and every README
+ * and compatibility page is checked against it:
  *
  *   - the panel registry (installer/panels/index.sh) is asked which panels have
  *     an implementation, and every panel operation is called on a host where
@@ -13,16 +17,17 @@
  *   - the install command is run on a host where a panel is only half there
  *     (one detection signal), with real detection, to show it refuses;
  *   - the capability matrix in docs/.../compatibility.mdx (English, Persian,
- *     Arabic) and the panel table in all five READMEs must match those results.
+ *     Arabic) and the panel table in all five READMEs must match those results:
+ *     one row per installable panel, and NO row for the detect-only Ovira.
  *
- * Since 1.3.0 all three panels have an implementation, so all three are
- * Supported; the full install/activate/verify/rollback/uninstall behaviour of
- * PasarGuard and Rebecca is exercised in tests/installer-panel-pasarguard.test.mjs
- * and tests/installer-panel-rebecca.test.mjs.
+ * The full install/activate/verify/rollback/uninstall behaviour of the panels
+ * is exercised in tests/installer-panel-*.test.mjs (3xui, pasarguard, rebecca,
+ * openvpn, idont) and the detect-only behaviour of Ovira in
+ * tests/installer-panel-ovira.test.mjs.
  *
- * A panel becomes "Supported" in the docs only when this file, unchanged, finds
- * an implementation for it. Nothing here is satisfied by an adapter file merely
- * existing.
+ * A panel becomes "Supported" in the docs only when this file finds all seven
+ * capabilities in the installer, unchanged. Nothing here is satisfied by an
+ * adapter file merely existing.
  */
 
 import test from 'node:test';
@@ -60,12 +65,19 @@ const VERBS = {
 };
 
 /* Activation is NOT one verb, so it is not checked by a return code. It is the
-   panel-side act of SELECTING the page, and the frozen P3 vocabulary names the
-   mechanisms that may perform it. A panel can be activated only when its
-   adapter declares at least one of them, so "Activate" is a capability question
-   and is asked as one. Claiming activation without a mechanism would be a
-   matrix cell with nothing behind it. */
-const ACTIVATION_TOKENS = ['selection_write', 'env_activation', 'db_activation'];
+   panel-side act of making the panel serve the page, and the frozen P3
+   vocabulary names the mechanisms that may perform it. A panel can be
+   activated only when its adapter declares at least one of them, so "Activate"
+   is a capability question and is asked as one. Claiming activation without a
+   mechanism would be a matrix cell with nothing behind it.
+
+   `file_placement` is an activation mechanism for ov-panel (1.5.0): the panel
+   has NO setting to select a template -- its subscription page is the single
+   file frontend/templates/subscription.html, so replacing that file (and
+   restarting the unit) IS the activation. The token is in the frozen
+   vocabulary; listing it here is what lets ov-panel's "Activate" cell be
+   answered honestly. */
+const ACTIVATION_TOKENS = ['selection_write', 'env_activation', 'db_activation', 'file_placement'];
 
 /* Ask the installer. For every panel id: the implementation the registry
    resolves to, and the return code of every operation above. */
@@ -99,24 +111,56 @@ function installerMatrix() {
    "Supported" a claim about behaviour rather than about a file existing. */
 const CAPABILITY_COLUMNS = ['detection', 'install', 'activation', 'verification', 'backup', 'restore', 'uninstall'];
 
-const MATRIX = installerMatrix();
-const INSTALLABLE = Object.keys(MATRIX).filter((p) => MATRIX[p].implemented);
+/* The closed panel enum, all six ids (1.5.0). */
+const ALL_IDS = ['3xui', 'idont', 'openvpn', 'ovira', 'pasarguard', 'rebecca'];
+/* Detection-only panels: detected (so the installer can tell an operator what
+   they have), never installed or changed. Not part of the support matrix. */
+const DETECT_ONLY = ['ovira'];
 const UNAVAILABLE = 2;
+const NOT_APPLICABLE = 3;
 
-test('the installer implements all three panels', () => {
-  assert.deepEqual(Object.keys(MATRIX).sort(), ['3xui', 'pasarguard', 'rebecca'], 'the closed panel set');
-  assert.deepEqual(INSTALLABLE.sort(), ['3xui', 'pasarguard', 'rebecca'],
-    'every panel in the registry has an installer implementation');
-  assert.deepEqual(buildablePanelIds().sort(), ['3xui', 'pasarguard', 'rebecca'],
-    'and a page shell is built for each');
+const MATRIX = installerMatrix();
+/* The installable panels: every id that is not detect-only. A detect-only
+   adapter is still "implemented" (its detect verb is real), so INSTALLABLE is
+   defined by the closed list rather than by `implemented` alone -- and the
+   ovira test below holds it to that. */
+const PANEL_MATRIX = Object.fromEntries(Object.entries(MATRIX).filter(([p]) => !DETECT_ONLY.includes(p)));
+const INSTALLABLE = Object.keys(PANEL_MATRIX).filter((p) => PANEL_MATRIX[p].implemented);
+
+test('the closed panel set is six ids; five are installable, Ovira is detect-only', () => {
+  assert.deepEqual(Object.keys(MATRIX).sort(), ALL_IDS, 'the closed panel set (RT_PANEL_IDS)');
+  assert.deepEqual(INSTALLABLE.sort(), ['3xui', 'idont', 'openvpn', 'pasarguard', 'rebecca'],
+    'every installable panel in the registry has an installer implementation');
+  assert.deepEqual(buildablePanelIds().sort(), ['3xui', 'idont', 'openvpn', 'pasarguard', 'rebecca'],
+    'and a page shell is built for each -- and only for those');
+  assert.deepEqual(Object.keys(PANEL_MATRIX).sort(), ['3xui', 'idont', 'openvpn', 'pasarguard', 'rebecca'],
+    'the support matrix is the five installable panels');
+  for (const p of DETECT_ONLY) {
+    assert.equal(MATRIX[p].implemented, true, `${p}: its adapter is loaded (detection)`);
+    assert.equal(buildablePanelIds().includes(p), false, `${p}: no page shell is built`);
+    assert.equal(Object.prototype.hasOwnProperty.call(PANEL_MATRIX, p), false, `${p}: not part of the support matrix`);
+  }
+});
+
+/* A detect-only panel is DETECTED but never changed. On this host it is not
+   present, so the detection rc is what the "no operation reports success"
+   test below sees; that its verbs answer the fixed codes (and that a host
+   with Ovira installed detects it and still refuses install) is held in
+   tests/installer-panel-ovira.test.mjs. Here only the matrix-level facts:
+   no capability token, so it can never be "Supported". */
+test('a detect-only panel declares no capability token', () => {
+  for (const p of DETECT_ONLY) {
+    assert.deepEqual(MATRIX[p].caps, [], `${p}: declares no capability token`);
+    assert.equal(hasAllCapabilities(p), false, `${p}: is NOT a supported panel`);
+  }
 });
 
 test('every implemented panel declares a way to activate', () => {
   for (const p of INSTALLABLE) {
-    const mechanisms = MATRIX[p].caps.filter((c) => ACTIVATION_TOKENS.includes(c));
+    const mechanisms = PANEL_MATRIX[p].caps.filter((c) => ACTIVATION_TOKENS.includes(c));
     assert.ok(mechanisms.length >= 1,
       `${p}: activation needs a declared mechanism (one of ${ACTIVATION_TOKENS.join(', ')}), `
-      + `but the adapter declares [${MATRIX[p].caps.join(', ')}]`);
+      + `but the adapter declares [${PANEL_MATRIX[p].caps.join(', ')}]`);
   }
 });
 
@@ -124,10 +168,10 @@ test('every implemented panel declares a way to activate', () => {
    is answered from the declared mechanism (there is no activation verb);
    everything else must have a real operation, which VERBS enumerates. */
 function hasAllCapabilities(p) {
-  if (!INSTALLABLE.includes(p)) return false;
+  if (!Object.prototype.hasOwnProperty.call(PANEL_MATRIX, p)) return false;
   return CAPABILITY_COLUMNS.every((col) => (col === 'activation'
-    ? MATRIX[p].caps.some((c) => ACTIVATION_TOKENS.includes(c))
-    : Object.prototype.hasOwnProperty.call(MATRIX[p].rc, col)));
+    ? PANEL_MATRIX[p].caps.some((c) => ACTIVATION_TOKENS.includes(c))
+    : Object.prototype.hasOwnProperty.call(PANEL_MATRIX[p].rc, col)));
 }
 
 test('on a host without the panel, no operation reports success', () => {
@@ -135,7 +179,10 @@ test('on a host without the panel, no operation reports success', () => {
      SUCCESS here would be claiming work it could not have done. Detection must
      say the panel is not here (NOT_APPLICABLE); everything else must refuse. */
   const HAS = { '3xui': ['/usr/local/x-ui/x-ui', '/usr/local/bin/x-ui'],
-    pasarguard: ['/opt/pasarguard/.env'], rebecca: ['/opt/rebecca/.env'] };
+    pasarguard: ['/opt/pasarguard/.env'], rebecca: ['/opt/rebecca/.env'],
+    openvpn: ['/opt/ov-panel/frontend/templates/subscription.html'],
+    idont: ['/opt/idontpanel/.env'],
+    ovira: ['/etc/ovira/config.json', '/usr/local/bin/ovira', '/opt/ovira'] };
   for (const [p, paths] of Object.entries(HAS)) {
     if (paths.some((x) => existsSync(x))) continue;   // a real panel host: not this test's subject
     assert.equal(MATRIX[p].rc.detection, 3, `${p}: detection must be NOT_APPLICABLE (3)`);
@@ -152,10 +199,15 @@ test('on a host without the panel, no operation reports success', () => {
    stand-in systemctl on PATH. Skipped where a real panel is installed, since
    the library looks at fixed system paths. */
 const HAS_REAL_PANEL = ['/usr/local/x-ui/x-ui', '/usr/local/bin/x-ui', '/opt/pasarguard', '/opt/rebecca',
-  '/var/lib/pasarguard', '/var/lib/rebecca'].some((p) => existsSync(p));
+  '/var/lib/pasarguard', '/var/lib/rebecca', '/opt/ov-panel', '/opt/idontpanel', '/var/lib/idontpanel',
+  '/var/lib/ov-panel', '/opt/ovira', '/usr/local/bin/ovira'].some((p) => existsSync(p));
 
-test('on a host where PasarGuard or Rebecca is only half there, install refuses and writes nothing', { skip: HAS_REAL_PANEL }, () => {
-  for (const unit of ['pasarguard.service', 'rebecca.service']) {
+/* The units a single-signal host can carry: pasarguard.service, rebecca.service,
+   ov-panel.service (or any unit whose name names ov-panel). IDONT PANEL keeps
+   pasarguard.service's name, and Ovira is a separate detect-only test (its unit
+   is ovira.service). */
+test('on a host where a panel is only half there, install refuses and writes nothing', { skip: HAS_REAL_PANEL }, () => {
+  for (const unit of ['pasarguard.service', 'rebecca.service', 'ov-panel.service']) {
     const base = mkdtempSync(join(tmpdir(), 'row-panel-'));
     try {
       const bin = join(base, 'bin');
@@ -194,11 +246,16 @@ test('on a host where PasarGuard or Rebecca is only half there, install refuses 
 function panelIdOf(cell) {
   const name = cell
     .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
-    .replace(/\(MHSanaei\)/g, '')
+    /* Translatable spelling of a panel's name: IDONT PANEL / IDONT-PANEL. */
+    .replace(/\bIDONT[\s-]+PANEL\b/gi, 'IDONT-PANEL')
+    .replace(/\((?:MHSanaei|primeZdev)\)/g, '')
     .replace(/[\u200e\u200f*\s]/g, '')
     .replace(/۳/g, '3')
     .toLowerCase();
-  return { '3x-ui': '3xui', pasarguard: 'pasarguard', rebecca: 'rebecca' }[name];
+  return { '3x-ui': '3xui', pasarguard: 'pasarguard', rebecca: 'rebecca',
+    openvpn: 'openvpn', 'ov-panel': 'openvpn', ovpanel: 'openvpn', 'openvpnpanel': 'openvpn',
+    idont: 'idont', 'idontpanel': 'idont', 'idont-panel': 'idont',
+    ovira: 'ovira' }[name];
 }
 
 function tableRows(md, width) {
@@ -226,7 +283,13 @@ const COMPAT = {
 for (const [lang, { file, research }] of Object.entries(COMPAT)) {
   test(`the ${lang} compatibility matrix matches what the installer can do`, () => {
     const rows = tableRows(read(file), 10);
-    assert.deepEqual(Object.keys(rows).sort(), Object.keys(MATRIX).sort(), `${file}: one matrix row per panel`);
+    assert.deepEqual(Object.keys(rows).sort(), Object.keys(PANEL_MATRIX).sort(), `${file}: one matrix row per installable panel`);
+    /* The detect-only panel is never a matrix row: it is described in prose as
+       detected / under research, and a row would claim matrix cells it cannot
+       back. */
+    for (const p of DETECT_ONLY) {
+      assert.equal(rows[p], undefined, `${file}: ${p} (detect-only) must not have a matrix row`);
+    }
     for (const [p, cells] of Object.entries(rows)) {
       const supported = hasAllCapabilities(p);
       CAPABILITY_COLUMNS.forEach((col, i) => {
@@ -250,7 +313,10 @@ const READMES = ['README.md', 'README.fa.md', 'README.ar.md', 'README.ru.md', 'R
 test('every README marks only installable panels as supported', () => {
   for (const file of READMES) {
     const rows = tableRows(read(file), 3);
-    assert.deepEqual(Object.keys(rows).sort(), Object.keys(MATRIX).sort(), `${file}: one row per panel`);
+    assert.deepEqual(Object.keys(rows).sort(), Object.keys(PANEL_MATRIX).sort(), `${file}: one row per installable panel`);
+    for (const p of DETECT_ONLY) {
+      assert.equal(rows[p], undefined, `${file}: ${p} (detect-only) must not have a README row`);
+    }
     for (const [p, cells] of Object.entries(rows)) {
       if (INSTALLABLE.includes(p)) {
         assert.ok(cells[1].includes('✅'), `${file}: ${p} is supported`);

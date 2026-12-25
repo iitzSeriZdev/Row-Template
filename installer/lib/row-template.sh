@@ -100,7 +100,7 @@ rt_root_set() {
 # it back from the payload's own library (rt_payload_companions). Both read the
 # line as text, which is why it is never expanded in this file.
 # shellcheck disable=SC2034
-RT_INSTALLER_COMPANIONS="lib/transaction.sh panels/3xui.sh panels/index.sh panels/interface.sh panels/pasarguard.sh panels/rebecca.sh"
+RT_INSTALLER_COMPANIONS="lib/transaction.sh panels/3xui.sh panels/index.sh panels/interface.sh panels/pasarguard.sh panels/rebecca.sh panels/openvpn.sh panels/idont.sh panels/ovira.sh"
 
 # Limits.
 RT_LOGO_MAX_BYTES=$((256 * 1024))           # raw image cap before base64
@@ -318,7 +318,7 @@ rt_config_write() {
 
 # The selectable ids of this release, in catalogue order. Row is first and is
 # the default.
-RT_TEMPLATES_AVAILABLE="row editorial canvas prism terminal pulse brutal arcade sketch signature saffron pulsenova prismnova terminalnova arcadenova meter notebook"
+RT_TEMPLATES_AVAILABLE="row editorial canvas prism terminal pulse brutal arcade sketch signature saffron pulsenova prismnova terminalnova arcadenova meter notebook superr dot"
 
 rt_template_allowed() {
   local id
@@ -347,6 +347,8 @@ rt_template_display_name() {
     arcadenova) printf 'Arcade Nova' ;;
     meter)     printf 'Meter' ;;
     notebook)  printf 'Notebook' ;;
+    superr)    printf 'Superr' ;;
+    dot)       printf 'Dot' ;;
     *)         printf '%s' "$1" ;;
   esac
 }
@@ -524,6 +526,14 @@ rt_stage_template_store() {
   # cannot render safely.
   local payload="$1" dir id want spec sub name sidecar
   spec="$(rt_payload_store)"; sub="${spec%%|*}"; name="${spec#*|}"
+  if [ -z "$sub" ]; then
+    # A panel this release builds no pages for (Ovira, 1.5.0): the store is
+    # left EMPTY -- not even a README -- so the emptiness is the signal
+    # `rt_cmd_install` reads after preflight, and `rt_cmd_verify` still sees
+    # an incomplete store. Nothing is placed for a panel nothing is built for.
+    mkdir -p "$RT_TEMPLATE_STORE" || return 1
+    return 0
+  fi
   [ -d "$payload/$sub" ] || return 0
   for dir in "$payload/$sub"/*/; do
     [ -d "$dir" ] || continue
@@ -537,7 +547,7 @@ rt_stage_template_store() {
     want="$(LC_ALL=C awk '{print $1; exit}' "$sidecar")"
     rt_verify_sha256 "$dir/$name" "$want" || { rt_err "payload template $id failed its checksum"; return 1; }
     rt_validate_template "$dir/$name" || { rt_err "payload template $id failed structural validation"; return 1; }
-    rt_artifact_fits_panel "$dir/$name" \
+    rt_artifact_fits_panel "$dir/$name" validated \
       || { rt_err "payload template $id is not a $(rt_panel_label "$(rt_panel_current)") page"; return 1; }
     rt_assert_not_symlink "$RT_TEMPLATE_STORE/$id" || return 1
     mkdir -p "$RT_TEMPLATE_STORE/$id" || return 1
@@ -664,7 +674,7 @@ rt_repair_template_store() {
       [ "$(rt_template_store_status "$id")" = "ok" ] && continue
       if ! rt_template_entry_ok "$src/$id" \
          || ! rt_validate_template "$src/$id/template.html" >/dev/null 2>&1 \
-         || ! rt_artifact_fits_panel "$src/$id/template.html"; then
+         || ! rt_artifact_fits_panel "$src/$id/template.html" validated; then
         rt_warn "the copy of design '$id' in $src fails its checksum or structural check; it was not moved."
         warned=1
         continue
@@ -856,7 +866,7 @@ rt_generate() {
 rt_validate_template() {
   # dependency-free structural gate — the server-side analogue of tools/verify.mjs.
   # A generated file that fails any check must never be swapped into place.
-  local f="$1" size nopen nclose
+  local f="$1" size nopen nclose subd brand ph
   [ -f "$f" ] || { rt_err "generated template missing"; return 1; }
   size="$(rt_file_size "$f")" || { rt_err "cannot size generated template"; return 1; }
   [ "$size" -ge $((40 * 1024)) ] \
@@ -873,15 +883,33 @@ rt_validate_template() {
   trail="$(LC_ALL=C tail -c 64 "$f" 2>/dev/null | LC_ALL=C tr -d '\000')"
   [[ "$trail" == *'</html>'* ]] \
     || { rt_err "generated template does not end with </html>"; return 1; }
-  nopen="$(LC_ALL=C grep -Fc '/* row:branding */' "$f" || true)"
-  nclose="$(LC_ALL=C grep -Fc '/* row:branding end */' "$f" || true)"
+  # One awk pass over the file rather than five greps: a 300 KB page read five
+  # times costs five process starts (and on the Git Bash test host ~50 ms
+  # each), while the checks are all "does any line contain X" and "how many
+  # lines contain Y". awk is the same POSIX tool the rest of this library
+  # already relies on. The semantics match the greps it replaces: fixed
+  # strings, matched against the whole line, LC_ALL=C byte handling; the
+  # placeholder test is the same extended regex as `grep -qE`.
+  local counts
+  counts="$(LC_ALL=C awk '
+    BEGIN { nopen = 0; nclose = 0; subd = 0; brand = 0; ph = 0 }
+    {
+      if (index($0, "/* row:branding */") > 0) nopen++
+      if (index($0, "/* row:branding end */") > 0) nclose++
+      if (index($0, "id=\"sub-data\"") > 0) subd = 1
+      if (index($0, "var BRANDING") > 0) brand = 1
+      if ($0 ~ /\/\*__[A-Z_]+__\*\/|__FONT_BASE64__/) ph = 1
+    }
+    END { printf "%d %d %d %d %d\n", nopen, nclose, subd, brand, ph }
+  ' "$f" 2>/dev/null)" || { rt_err "generated template could not be scanned"; return 1; }
+  read -r nopen nclose subd brand ph <<<"$counts"
   { [ "$nopen" = "1" ] && [ "$nclose" = "1" ]; } \
     || { rt_err "branding markers not intact in generated template"; return 1; }
-  LC_ALL=C grep -q 'id="sub-data"' "$f" \
+  [ "$subd" = "1" ] \
     || { rt_err "generated template missing the #sub-data island"; return 1; }
-  LC_ALL=C grep -q 'var BRANDING' "$f" \
+  [ "$brand" = "1" ] \
     || { rt_err "generated template missing the BRANDING block"; return 1; }
-  if LC_ALL=C grep -qE '/\*__[A-Z_]+__\*/|__FONT_BASE64__' "$f"; then
+  if [ "$ph" = "1" ]; then
     rt_err "generated template still contains unsubstituted build placeholders"; return 1
   fi
   return 0
@@ -1187,7 +1215,7 @@ RT_BACKUP_FORMAT_READABLE=2
 # The panel ids this library will record state for. A CLOSED SET: an id outside
 # it is refused rather than sanitised, because a panel directory we do not
 # understand is exactly the case where a rollback would act on the wrong thing.
-RT_PANEL_IDS="3xui pasarguard rebecca"
+RT_PANEL_IDS="3xui pasarguard rebecca openvpn idont ovira"
 
 rt_panel_id_ok() {
   # 0 only for an id in the closed set above. Rejects uppercase, spaces, empty,
@@ -1314,6 +1342,22 @@ rt_backup_panels() {
   printf '%s' "$out"
 }
 
+rt_backup_panel_dir() {
+  # echo the directory holding PANEL's record inside SNAPSHOT or STAGE.
+  # Format 2 snapshots put it at $snap/panels/$panel; the live staging tree
+  # ($RT_PANEL_STAGE) is flat: $stage/$panel. Both are read by the same
+  # functions, so the resolved path is decided here once: panels/ wins when it
+  # exists, else the flat stage path (0 even when neither exists: "not touched").
+  local snap="${1:-}" panel="${2:-}"
+  [ -n "$snap" ] && [ -n "$panel" ] || return 1
+  if [ -d "$snap/panels/$panel" ] || [ -e "$snap/panels/$panel" ] || [ -L "$snap/panels/$panel" ]; then
+    printf '%s' "$snap/panels/$panel"
+  else
+    printf '%s' "$snap/$panel"
+  fi
+  return 0
+}
+
 rt_backup_panel_state() {
   # echo the SELECTION STATE recorded for PANEL: absent, empty or present.
   # Empty output when the transaction did not touch the panel.
@@ -1330,22 +1374,23 @@ rt_backup_panel_state() {
   # There are deliberately NO sentinel values inside `selection` itself —
   # writing the word ABSENT there would conflate "the setting was empty" with
   # "the setting's value is the literal string ABSENT".
-  local dir="$1" panel="${2:-}" st
+  local dir="$1" panel="${2:-}" st d
   [ -n "$panel" ] || return 1
   rt_panel_id_ok "$panel" || return 1
-  [ -d "$dir/panels/$panel" ] || return 0              # not touched
-  [ -L "$dir/panels/$panel/selection.state" ] && return 1
-  [ -f "$dir/panels/$panel/selection.state" ] || return 1
-  st="$(cat -- "$dir/panels/$panel/selection.state" 2>/dev/null || true)"
+  d="$(rt_backup_panel_dir "$dir" "$panel")" || return 1
+  [ -d "$d" ] || return 0                              # not touched
+  [ -L "$d/selection.state" ] && return 1
+  [ -f "$d/selection.state" ] || return 1
+  st="$(cat -- "$d/selection.state" 2>/dev/null || true)"
   case "$st" in
     absent|empty|present) : ;;
     *) return 1 ;;
   esac
   if [ "$st" = "present" ]; then
-    [ -L "$dir/panels/$panel/selection" ] && return 1
-    [ -f "$dir/panels/$panel/selection" ] || return 1
+    [ -L "$d/selection" ] && return 1
+    [ -f "$d/selection" ] || return 1
   else
-    if [ -e "$dir/panels/$panel/selection" ] || [ -L "$dir/panels/$panel/selection" ]; then
+    if [ -e "$d/selection" ] || [ -L "$d/selection" ]; then
       return 1                                         # absent/empty => no selection file
     fi
   fi
@@ -1355,11 +1400,12 @@ rt_backup_panel_state() {
 rt_backup_panel_selection() {
   # echo the raw selection VALUE for PANEL, or nothing when the state is not
   # `present`. Emitted verbatim as data; it is never evaluated.
-  local dir="$1" panel="${2:-}" st
+  local dir="$1" panel="${2:-}" st d
   [ -n "$panel" ] || return 1
   st="$(rt_backup_panel_state "$dir" "$panel")" || return 1
   [ "$st" = "present" ] || return 0
-  cat -- "$dir/panels/$panel/selection"
+  d="$(rt_backup_panel_dir "$dir" "$panel")" || return 1
+  cat -- "$d/selection"
 }
 
 rt_backup_panel_files() {
@@ -1391,11 +1437,12 @@ rt_backup_panel_files() {
   # always emits one, so its absence means the snapshot is incomplete, not that
   # no files were placed. That distinction is the whole reason an empty file is
   # written rather than omitted.
-  local dir="$1" panel="${2:-}" f line seen
+  local dir="$1" panel="${2:-}" f line seen d
   [ -n "$panel" ] || return 1
   rt_panel_id_ok "$panel" || return 1
-  [ -d "$dir/panels/$panel" ] || return 0              # not touched
-  f="$dir/panels/$panel/files"
+  d="$(rt_backup_panel_dir "$dir" "$panel")" || return 1
+  [ -d "$d" ] || return 0                              # not touched
+  f="$d/files"
   [ -L "$f" ] && return 1                              # a symlinked list is refused
   [ -f "$f" ] || return 1                              # touched => files must exist
   #
@@ -1437,12 +1484,13 @@ rt_backup_panel_meta_check() {
   # what tells a rollback whether to restart the service or leave it stopped;
   # without it a rollback can only guess, and guessing means either a stopped
   # panel or starting a service the operator had deliberately shut down.
-  local dir="$1" panel="${2:-}" m w
+  local dir="$1" panel="${2:-}" m w d
   [ -n "$panel" ] || return 1
-  [ -L "$dir/panels/$panel/meta" ] && return 1
-  [ -f "$dir/panels/$panel/meta" ] || return 1
-  m="$(rt_manifest_get mechanism "$dir/panels/$panel/meta")"
-  w="$(rt_manifest_get was_running "$dir/panels/$panel/meta")"
+  d="$(rt_backup_panel_dir "$dir" "$panel")" || return 1
+  [ -L "$d/meta" ] && return 1
+  [ -f "$d/meta" ] || return 1
+  m="$(rt_manifest_get mechanism "$d/meta")"
+  w="$(rt_manifest_get was_running "$d/meta")"
   case "$m" in db|env|api) : ;; *) return 1 ;; esac
   case "$w" in 0|1) : ;; *) return 1 ;; esac
   return 0
@@ -1705,10 +1753,11 @@ rt_backup_panel_aux_set() {
 rt_backup_panel_aux() {
   # rt_backup_panel_aux SNAPSHOT PANEL KEY -- echo the recorded value (empty
   # when the key or the whole record is absent). 1 when the record is malformed.
-  local snap="${1:-}" panel="${2:-}" key="${3:-}" f line
+  local snap="${1:-}" panel="${2:-}" key="${3:-}" f line d
   rt_panel_id_ok "$panel" || return 1
   rt_backup_panel_aux_key_ok "$key" || return 1
-  f="$snap/panels/$panel/aux"
+  d="$(rt_backup_panel_dir "$snap" "$panel")" || return 1
+  f="$d/aux"
   [ -e "$f" ] || [ -L "$f" ] || return 0
   rt_backup_panel_aux_check "$f" || return 1
   line="$(LC_ALL=C grep "^${key}=" "$f" || true)"
@@ -2192,7 +2241,7 @@ rt_set_dist() {
   # SRC must already be a structurally valid Row-Template artifact.
   local src="$1"
   rt_validate_template "$src" || { rt_err "refusing to install an invalid artifact"; return 1; }
-  rt_artifact_fits_panel "$src" \
+  rt_artifact_fits_panel "$src" validated \
     || { rt_err "refusing to install an artifact that is not a $(rt_panel_label "$(rt_panel_current)") page"; return 1; }
   rt_atomic_install "$src" "$RT_DIST" 644 || return 1
   rt_sha256 "$RT_DIST" > "$RT_DIST_SUM" || return 1
@@ -2273,7 +2322,8 @@ rt_monogram_preview() {
 }
 
 # --- the panel's own name and support link (1.4.0) ---------------------------
-# PasarGuard and Rebecca each keep a subscription title and a support URL in
+# PasarGuard, Rebecca and IDONT PANEL (a PasarGuard fork with the same
+# settings row) each keep a subscription title and a support URL in
 # their settings. The installer offers them as this page's service name and
 # support link, so an operator who already set them does not type them twice.
 # A value is offered only when it is one the operator chose: the panels' own
@@ -2290,12 +2340,12 @@ rt_panel_branding_read() {
   # PANEL -> RT_PB_NAME, RT_PB_URL. 0 when at least one of them is usable.
   local panel="${1:-}" raw t="" u=""
   RT_PB_NAME=""; RT_PB_URL=""
-  case "$panel" in pasarguard|rebecca) : ;; *) return 1 ;; esac
+  case "$panel" in pasarguard|rebecca|idont) : ;; *) return 1 ;; esac
   raw="$(rt_panel_branding "$panel" 2>/dev/null)" || return 1
   { IFS= read -r t || true; IFS= read -r u || true; } <<< "$raw"
   t="$(rt_trim "$t")"; u="$(rt_trim "$u")"
   [ "$t" = "Subscription" ] && t=""
-  if [ "$panel" = "pasarguard" ]; then case "$t" in *'{'*) t="" ;; esac; fi
+  if [ "$panel" = "pasarguard" ] || [ "$panel" = "idont" ]; then case "$t" in *'{'*) t="" ;; esac; fi
   case "$u" in https://t.me/|https://t.me|http://t.me/|http://t.me) u="" ;; esac
   rt_validate_service_name "$t" || t=""
   rt_validate_support_url "$u" || u=""
@@ -2799,7 +2849,7 @@ rt_subtheme_clear_sqlite() {
 #                  Rebecca: their adapter, driven by the transaction engine.
 #
 # Branding, the template store, backups, rollback and the manager are the same
-# code for all three. The panel an install serves is recorded in RT_PANEL_FILE;
+# code for every panel. The panel an install serves is recorded in RT_PANEL_FILE;
 # an install without the record predates 1.3.0, and every such install is 3X-UI.
 
 RT_ACTIVE_PANEL=""
@@ -2809,6 +2859,9 @@ rt_panel_label() {
     3xui)       printf '3X-UI' ;;
     pasarguard) printf 'PasarGuard' ;;
     rebecca)    printf 'Rebecca' ;;
+    openvpn)    printf 'ov-panel' ;;
+    idont)      printf 'IDONT PANEL' ;;
+    ovira)      printf 'Ovira' ;;
     *)          printf '%s' "${1:-unknown}" ;;
   esac
 }
@@ -2850,7 +2903,7 @@ rt_panel_on_host() {
   local rc=0
   case "$1" in
     3xui) rt_detect_xui >/dev/null 2>&1 ;;
-    pasarguard|rebecca)
+    pasarguard|rebecca|openvpn|idont|ovira)
       [ -n "${RT_PANELS_LOADED:-}" ] || return 1
       rt_panel_detect "$1" >/dev/null 2>&1 || rc=$?
       [ "$rc" -eq 0 ] ;;
@@ -2911,7 +2964,7 @@ rt_panel_choose() {
   fi
 
   if [ -n "${RT_PANEL:-}" ]; then
-    rt_panel_id_ok "$RT_PANEL" || { rt_err "RT_PANEL='$RT_PANEL' is not a panel Row-Template supports (3xui, pasarguard, rebecca)."; return 1; }
+    rt_panel_id_ok "$RT_PANEL" || { rt_err "RT_PANEL='$RT_PANEL' is not a panel Row-Template supports ($RT_PANEL_IDS)."; return 1; }
     if ! rt_panel_on_host "$RT_PANEL"; then
       if [ "$RT_PANEL" = "3xui" ]; then rt_err "no 3x-ui installation was detected on this host."
       else rt_err "RT_PANEL=$RT_PANEL, but $(rt_panel_label "$RT_PANEL") was not detected on this host."; fi
@@ -2923,7 +2976,7 @@ rt_panel_choose() {
     n="$(printf '%s' "$found" | grep -c . || true)"
     if [ "$n" -eq 0 ]; then
       rt_panel_report_partial
-      rt_err "no supported panel was detected on this host: no 3x-ui installation, and no PasarGuard or Rebecca installation."
+      rt_err "no supported panel was detected on this host: no 3x-ui, PasarGuard, Rebecca, ov-panel, IDONT PANEL or Ovira installation."
       return 1
     elif [ "$n" -eq 1 ]; then
       panel="$found"
@@ -2937,7 +2990,7 @@ rt_panel_choose() {
       [ "$choice" -ge 1 ] 2>/dev/null || { rt_err "no panel was chosen; nothing was changed."; return 1; }
       panel="${list[$((choice - 1))]}"
     else
-      rt_err "more than one panel is installed here ($(printf '%s' "$found" | tr '\n' ' ')); choose one with RT_PANEL=3xui|pasarguard|rebecca."
+      rt_err "more than one panel is installed here ($(printf '%s' "$found" | tr '\n' ' ')); choose one with RT_PANEL=<panel id> ($RT_PANEL_IDS)."
       return 1
     fi
   fi
@@ -2951,7 +3004,7 @@ rt_panel_report_partial() {
   # on it is right, but the operator deserves to know why.
   local p rc
   [ -n "${RT_PANELS_LOADED:-}" ] || return 0
-  for p in pasarguard rebecca; do
+  for p in pasarguard rebecca openvpn idont ovira; do
     rc=0; rt_panel_detect "$p" >/dev/null 2>&1 || rc=$?
     if [ "$rc" -eq "$RT_PANEL_FAIL" ]; then
       rt_warn "$(rt_panel_label "$p") looks partly installed (only one of its files was found); it is not treated as present."
@@ -2962,9 +3015,23 @@ rt_panel_report_partial() {
 
 rt_payload_store() {
   # echo "<dir>|<file>": where the release payload keeps this panel's designs.
+  # Ovira (1.5.0) has NO pages: the release ships no shells/ovira and the
+  # payload's templates/ holds only designs (plus the store README), so the
+  # store stays empty and that emptiness is the signal rt_cmd_install reads.
   case "$(rt_panel_current)" in
     3xui) printf 'templates|template.html' ;;
+    ovira) printf '|' ;;
     *)    printf 'shells/%s|shell.html' "$(rt_panel_current)" ;;
+  esac
+}
+
+rt_panel_has_pages() {
+  # 0 when PANEL (default: the current one) has a shell dialect in this
+  # release. Ovira does not: it has a Row-Template adapter for detection
+  # only, and the release ships no pages for it.
+  case "${1:-$(rt_panel_current)}" in
+    ovira) return 1 ;;
+    *)     return 0 ;;
   esac
 }
 
@@ -2975,13 +3042,27 @@ rt_artifact_fits_panel() {
   # actions as text; a Jinja2 page on 3X-UI fails to parse. A shell from
   # before 1.3.0 is refused on PasarGuard and Rebecca: it has no context
   # prelude (the page would render empty) and no autoescape block.
-  local f="$1"
+  #
+  # Optional second argument `validated`: the caller has ALREADY run
+  # rt_validate_template on FILE. The panel check then skips its own copy of
+  # that structural gate (the shell_ok validators honour RT_SKIP_VALIDATE),
+  # so a staged artifact is validated once instead of twice. The panel-specific
+  # checks (prelude, autoescape, dialect) always run.
+  local f="$1" validated="${2:-}" rc=0
   case "$(rt_panel_current)" in
     3xui)
       if LC_ALL=C grep -Eq '\{%-? *(autoescape|if|for|set|comment) ' "$f" 2>/dev/null; then return 1; fi
       return 0 ;;
-    pasarguard) declare -F rt_panel_pasarguard_shell_ok >/dev/null && rt_panel_pasarguard_shell_ok "$f" ;;
-    rebecca)    declare -F rt_panel_rebecca_shell_ok >/dev/null && rt_panel_rebecca_shell_ok "$f" ;;
+    pasarguard|rebecca|openvpn|idont)
+      if [ "$validated" = "validated" ]; then RT_SKIP_VALIDATE=1; fi
+      case "$(rt_panel_current)" in
+        pasarguard) declare -F rt_panel_pasarguard_shell_ok >/dev/null && rt_panel_pasarguard_shell_ok "$f" || rc=$? ;;
+        rebecca)    declare -F rt_panel_rebecca_shell_ok >/dev/null && rt_panel_rebecca_shell_ok "$f" || rc=$? ;;
+        openvpn)    declare -F rt_panel_openvpn_shell_ok >/dev/null && rt_panel_openvpn_shell_ok "$f" || rc=$? ;;
+        idont)      declare -F rt_panel_idont_shell_ok >/dev/null && rt_panel_idont_shell_ok "$f" || rc=$? ;;
+      esac
+      unset RT_SKIP_VALIDATE
+      return "$rc" ;;
     *) return 1 ;;
   esac
 }
@@ -2995,9 +3076,14 @@ rt_panel_activation_record() {
   [ -n "$snap" ] || return 0
   st="$(rt_backup_panel_state "$snap" "$panel" 2>/dev/null || true)"
   v="$(rt_backup_panel_selection "$snap" "$panel" 2>/dev/null || true)"
-  if [ "$st" = "present" ] && [ "$v" = "row-template/index.html" ] && [ -f "$RT_PANEL_ACTIVATION" ]; then
-    return 0
-  fi
+  # "was Row-Template already active before this apply?" differs per mechanism:
+  #   PasarGuard/IDONT (env): the selection value is our page name
+  #   Rebecca (db): the same, the page name
+  #   ov-panel (file swap): the page state word is "row-template"
+  case "$panel" in
+    openvpn) [ "$v" = "row-template" ] && [ -f "$RT_PANEL_ACTIVATION" ] && return 0 ;;
+    *)       [ "$st" = "present" ] && [ "$v" = "row-template/index.html" ] && [ -f "$RT_PANEL_ACTIVATION" ] && return 0 ;;
+  esac
   printf '%s\n' "$(basename "$snap")" > "$RT_PANEL_ACTIVATION" 2>/dev/null || true
   chmod 600 "$RT_PANEL_ACTIVATION" 2>/dev/null || true
 }
@@ -3048,16 +3134,37 @@ rt_panel_restore_confirmed() {
   # 0 when PANEL's state now equals what SNAPSHOT recorded before the change:
   # the same record, captured again by the adapter, byte for byte. Anything that
   # cannot be captured or compared is "not confirmed".
-  local panel="$1" snap="$2" f a b
-  [ -n "$snap" ] && [ -d "$snap/panels/$panel" ] || return 1
+  local panel="$1" snap="$2" f a b sd
+  [ -n "$snap" ] || return 1
+  sd="$(rt_backup_panel_dir "$snap" "$panel")" || return 1
+  [ -d "$sd" ] || return 1
   rt_transaction_stage_reset >/dev/null 2>&1 || return 1
   rt_panel_backup_state "$panel" >/dev/null 2>&1 || return 1
   for f in selection.state selection meta files aux; do
-    a="$snap/panels/$panel/$f"; b="$RT_PANEL_STAGE/$panel/$f"
+    if [ "$panel" = "openvpn" ] && [ "$f" = "selection" ]; then
+      # ov-panel: a capture taken BEFORE the swap says selection=panel (the
+      # panel's original was there), one taken AFTER it says row-template
+      # (ours is there). Both name the same original, which aux.orig_sha
+      # pins and the "panel" line below compares. files always contains our
+      # page, so a capture after a rollback that restored the original still
+      # records the same files list as the one before it.
+      continue
+    fi
+    a="$sd/$f"; b="$RT_PANEL_STAGE/$panel/$f"
     if [ -e "$a" ] || [ -e "$b" ]; then
       cmp -s "$a" "$b" || return 1
     fi
   done
+  if [ "$panel" = "openvpn" ]; then
+    # the original template is the fact a rollback must still be able to put
+    # back: same checksum recorded, same saved copy on disk.
+    a="$(rt_backup_panel_aux "$snap" "$panel" orig_sha 2>/dev/null || true)"
+    b="$(rt_backup_panel_aux "$RT_PANEL_STAGE" "$panel" orig_sha 2>/dev/null || true)"
+    [ "$a" = "$b" ] || return 1
+    if [ -n "$a" ]; then
+      [ "$(rt_sha256 "$(rt_panel_openvpn_saved)" 2>/dev/null || true)" = "$a" ] || return 1
+    fi
+  fi
   rt_transaction_stage_reset >/dev/null 2>&1 || true
   return 0
 }
@@ -3078,6 +3185,15 @@ rt_panel_manual_steps() {
       rt_info "  CUSTOM_TEMPLATES_DIRECTORY = \"${RT_PG_DATA_DIR:-/var/lib/pasarguard}/templates\""
       rt_info "  SUBSCRIPTION_PAGE_TEMPLATE = \"row-template/index.html\""
       rt_info "(Keep your own CUSTOM_TEMPLATES_DIRECTORY if you have one, and copy the page into it.)" ;;
+    idont)
+      rt_info "Copy $RT_LIVE to ${RT_ID_DATA_DIR:-/var/lib/idontpanel}/templates/row-template/index.html,"
+      rt_info "then in ${RT_ID_APP_DIR:-/opt/idontpanel}/.env set these and recreate the panel (docker compose up -d):"
+      rt_info "  CUSTOM_TEMPLATES_DIRECTORY = \"/var/lib/pasarguard/templates\""
+      rt_info "  SUBSCRIPTION_PAGE_TEMPLATE = \"row-template/index.html\""
+      rt_info "(CUSTOM_TEMPLATES_DIRECTORY is the path inside the container; keep your own if you have one and copy the page into it.)" ;;
+    openvpn)
+      rt_info "ov-panel's subscription page is a single file, ${RT_OV_PAGE:-/opt/ov-panel/frontend/templates/subscription.html}:"
+      rt_info "Replace it with $RT_LIVE (keep a copy of the original first), then run 'systemctl restart ${RT_OV_UNIT:-ov-panel.service}'." ;;
     *)
       rt_info "In the panel: Settings -> Subscription -> Sub Theme Directory"
       rt_info "Set it to exactly: $RT_ROOT" ;;
@@ -3108,12 +3224,23 @@ rt_cmd_install() {
   # this host. This also decides the install root (rt_panel_choose).
   rt_panel_choose || rt_die "nothing was changed."
   panel="$RT_ACTIVE_PANEL"
-  # A panel can be present and still unable to serve this release's page
-  # (Rebecca's 0.0.x Python edition); refuse before anything is written. 3X-UI
-  # has no such check, and a 3X-UI install can run from the library alone
-  # (the panel adapters are companions it may not have yet).
-  if [ "$panel" != "3xui" ]; then
+  # A panel this release CAN serve and that is present but cannot take the
+  # page here (Rebecca's 0.0.x Python edition) is refused before anything is
+  # written. 3X-UI has no such check, and a 3X-UI install can run from the
+  # library alone (the panel adapters are companions it may not have yet).
+  # A panel with NO pages in this release (Ovira, 1.5.0) is refused below,
+  # before the first write, by its adapter's own preflight.
+  if rt_panel_has_pages "$panel" && [ "$panel" != "3xui" ]; then
     rt_panel_preflight "$panel" || rt_die "nothing was changed."
+  fi
+
+  # A panel with no pages in this release (Ovira, 1.5.0): refused HERE, where
+  # rt_cmd_install has read and checked the payload but written nothing. The
+  # adapter's preflight says why; a panel whose adapter is not loaded is
+  # refused too, because this release ships nothing that could serve it.
+  if ! rt_panel_has_pages "$panel"; then
+    rt_panel_preflight "$panel" || true
+    rt_die "this release carries no $(rt_panel_label "$panel") pages; nothing was changed."
   fi
 
   # environment discovery + hard version gate (fail closed). 3X-UI only: the
@@ -3294,10 +3421,21 @@ rt_install_activate_panel() {
           rt_ui_info "Row-Template block to ${RT_PG_APP_DIR:-/opt/pasarguard}/.env selecting it, and"
           rt_ui_info "restarts PasarGuard once. Your users, nodes and settings are not touched."
           rt_ui_info "Uninstalling removes the block again." ;;
+        idont)
+          rt_ui_info "This places the page in IDONT PANEL's templates directory, adds a"
+          rt_ui_info "Row-Template block to ${RT_ID_APP_DIR:-/opt/idontpanel}/.env selecting it, and"
+          rt_ui_info "restarts IDONT PANEL once. Your users, nodes and settings are not touched."
+          rt_ui_info "Uninstalling removes the block again." ;;
         rebecca)
           rt_ui_info "This places the page in Rebecca's templates directory and selects it"
           rt_ui_info "in Rebecca's subscription settings. No restart is needed. Your users,"
           rt_ui_info "nodes and other settings are not touched." ;;
+        openvpn)
+          rt_ui_info "ov-panel's subscription page is one file. This replaces"
+          rt_ui_info "${RT_OV_APP_DIR:-/opt/ov-panel}/frontend/templates/subscription.html with the Row-Template page,"
+          rt_ui_info "keeps a copy of the panel's original next to the Row-Template files, and restarts"
+          rt_ui_info "ov-panel once. Your users, nodes and OpenVPN configs are not touched."
+          rt_ui_info "Uninstalling puts the original page back." ;;
       esac
     } >&2
     if ! rt_ui_confirm "Make Row-Template the active $(rt_panel_label "$panel") subscription page now?" yes; then
@@ -3525,7 +3663,8 @@ rt_cmd_verify() {
 
 RT_VERIFY_PANEL_WARNS=0
 rt_verify_panel() {
-  # verify's checks for PasarGuard and Rebecca. Sets RT_VERIFY_PANEL_WARNS;
+  # verify's checks for the panels that place a page (PasarGuard, Rebecca,
+  # ov-panel, IDONT PANEL). Sets RT_VERIFY_PANEL_WARNS;
   # returns non-zero on a hard failure. Prints only facts, never a secret.
   local panel="$1" st rc=0
   RT_VERIFY_PANEL_WARNS=0
@@ -3607,6 +3746,7 @@ rt_uninstall_panel() {
       rt_warn "$(rt_panel_label "$panel")'s selection cannot be changed automatically here."
       case "$panel" in
         rebecca) rt_info "In the Rebecca dashboard set Subscription page template back to subscription/index.html (or your own page)." ;;
+        openvpn) rt_info "Put ov-panel's original ${RT_OV_PAGE:-/opt/ov-panel/frontend/templates/subscription.html} back (it was saved at ${RT_ROOT}/saved/ov-panel-subscription.html) and restart ov-panel." ;;
         *) rt_info "Select your previous subscription page in the panel." ;;
       esac ;;
     *) rt_err "could not revert $(rt_panel_label "$panel")."; return 1 ;;
@@ -3685,6 +3825,11 @@ rt_cmd_update() {
   fi
   rt_validate_template "$payload/template.html" || rt_die "the release artifact failed structural validation."
   rt_payload_companions_ok "$payload" || rt_die "the release payload is incomplete; nothing was changed."
+  # A release with no pages for the panel this install serves (Ovira, 1.5.0)
+  # cannot update it: refused HERE, before the first write.
+  if ! rt_panel_has_pages "$(rt_panel_current)"; then
+    rt_die "this release carries no $(rt_panel_label "$(rt_panel_current)") pages; nothing was changed."
+  fi
 
   # stage the release's template store, then keep the operator's selection when
   # this release still ships it. The top-level template.html stays the Row
@@ -4329,9 +4474,9 @@ rt_reconfig_reset() {
 rt_manager_reconfigure() {
   local choice max=6 panel
   panel="$(rt_panel_current)"
-  # PasarGuard and Rebecca keep their own name and support link (1.4.0): one
+  # PasarGuard, Rebecca and IDONT PANEL keep their own name and support link (1.4.0): one
   # more item, after the six every panel has, so their numbers never move.
-  case "$panel" in pasarguard|rebecca) max=7 ;; esac
+  case "$panel" in pasarguard|rebecca|idont) max=7 ;; esac
   while true; do
     rt_ui_section "Reconfigure"
     printf '  %s1%s  Service name\n'          "$RT_C_BLD" "$RT_C_RST"

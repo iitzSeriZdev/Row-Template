@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="en" dir="ltr" data-theme="dark" data-template="__TEMPLATE_ID__">
+<html lang="en" dir="ltr" data-theme="light" data-template="__TEMPLATE_ID__">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#0E0D10" id="meta-theme-color">
+<meta name="theme-color" content="#E9E3D6" id="meta-theme-color">
 <link rel="icon" href="data:,">
 <title>{{ if .subTitle }}{{ .subTitle }}{{ else }}Subscription{{ end }}</title>
 <style>/*__STYLES__*/</style>
@@ -48,20 +48,20 @@
 
 <div id="links-source" hidden>{{ range .links }}<span>{{ . }}</span>{{ end }}</div>
 
-<div class="cabinet">
+<div class="board">
 
-  <header class="marquee">
-    <div class="marquee-brand">
+  <header class="stripe">
+    <div class="stripe-brand">
       <span class="brand-mark" id="brand-mark" aria-hidden="true"></span>
       <h1 class="brand-name"><bdi id="brand-name"></bdi></h1>
     </div>
-    <div class="marquee-state">
+    <div class="stripe-state">
       <span class="pill" id="state-pill" data-state="{{ if .enabled }}active{{ else }}disabled{{ end }}">
         <span class="dot" aria-hidden="true"></span><span id="state-label">{{ if .enabled }}Enabled{{ else }}Disabled{{ end }}</span>
       </span>
       <span class="live-state js-only" id="live-state"></span>
     </div>
-    <div class="marquee-controls js-only">
+    <div class="stripe-controls js-only">
       <div class="menu-wrap">
         <button type="button" class="ctl" id="lang-trigger" aria-haspopup="true" aria-expanded="false">
           <span id="lang-code">EN</span><svg class="icon icon-chevron" aria-hidden="true"><use href="#i-chevron"/></svg>
@@ -79,21 +79,23 @@
 
   <main id="main">
 
-    <section class="stage" aria-labelledby="status-heading">
-      <div class="stage-head">
+    <section class="poster" aria-labelledby="status-heading">
+      <div class="poster-anchor">
         <h2 class="label" id="status-heading">Subscription status</h2>
         <div id="plan-slot">{{ if .subTitle }}<span class="plan-label"><bdi>{{ .subTitle }}</bdi></span>{{ end }}</div>
       </div>
-      <div class="screen">
+      <div class="poster-body">
         <p class="figure" id="traffic-value"><span class="ltr">{{ .used }}</span></p>
         <p class="caption" id="traffic-caption">{{ if eq .totalByte 0 }}used{{ else }}used of <span class="ltr">{{ .total }}</span>{{ end }}</p>
         <div id="bar-slot"></div>
         <p class="caption" id="traffic-trailing">{{ if .remained }}<span class="ltr">{{ .remained }}</span> remaining{{ end }}</p>
+      </div>
+      <div class="poster-aside">
         <p class="figure-sm" id="expiry-value">{{ if eq .expire 0 }}Never expires{{ else if lt .expire 0 }}Starts on first connection{{ else }}&#8212;{{ end }}</p>
         <p class="caption" id="expiry-caption"></p>
         <span class="stamp js-only" id="updated-slot"></span>
       </div>
-      <div class="stage-controls js-only">
+      <div class="poster-actions js-only">
         <button type="button" class="btn btn-primary" id="copy-btn">
           <svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span class="btn-swap"><span class="swap-live" id="copy-btn-label">Copy subscription</span><span class="swap-done" id="copy-btn-done">Copied</span></span>
         </button>
@@ -103,46 +105,42 @@
       </div>
     </section>
 
-    <section class="rail js-only" id="explorer" hidden aria-labelledby="explorer-title">
-      <div class="rail-head">
+    <section class="rows js-only" id="explorer" hidden aria-labelledby="explorer-title">
+      <div class="rows-head">
         <h2 class="label" id="explorer-title">Configurations</h2>
-        <span class="cfg-count mono" id="explorer-count" aria-hidden="true"></span>
+        <span class="count mono" id="explorer-count" aria-hidden="true"></span>
       </div>
       <p class="caption" id="explorer-hint"></p>
-      <div class="cfg-search" id="explorer-search-wrap" hidden>
+      <div class="search" id="explorer-search-wrap" hidden>
         <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
         <input type="search" id="explorer-search" autocomplete="off" spellcheck="false">
       </div>
       <div id="config-list"></div>
-      <button type="button" class="cfg-toggle" id="config-toggle" hidden aria-controls="config-list" aria-expanded="false">
+      <button type="button" class="more" id="config-toggle" hidden aria-controls="config-list" aria-expanded="false">
         <span id="config-toggle-label"></span>
         <svg class="icon icon-chevron" aria-hidden="true"><use href="#i-chevron"/></svg>
       </button>
-      <p class="caption cfg-empty" id="explorer-empty" role="status" hidden></p>
+      <p class="caption empty" id="explorer-empty" role="status" hidden></p>
     </section>
 
-    <div class="bay">
+    <section class="switchboard js-only" id="connect" aria-labelledby="connect-title">
+      <h2 class="label" id="connect-title">Connect</h2>
+      <div class="modes" role="tablist" aria-labelledby="connect-title" id="platform-tabs"></div>
+      <div id="client-list" role="tabpanel"></div>
+      <p class="caption" id="connect-hint"></p>
+    </section>
 
-      <section class="modes js-only" id="connect" aria-labelledby="connect-title">
-        <h2 class="label" id="connect-title">Connect</h2>
-        <div class="tabs" role="tablist" aria-labelledby="connect-title" id="platform-tabs"></div>
-        <div id="client-list" role="tabpanel"></div>
-        <p class="caption" id="connect-hint"></p>
-      </section>
-
-      <div class="system">
-        <noscript>
-          <div class="announce">
-            <div class="announce-head"><h2 class="label">Your subscription link</h2></div>
-            {{ if .subUrl }}<p class="url-plain ltr">{{ .subUrl }}</p>{{ else }}<p class="caption">Copy this page&#39;s address from your browser.</p>{{ end }}
-            <p class="caption">Select the link and copy it into your client application. Dates, the QR code, one-tap import, and live status need JavaScript.</p>
-          </div>
-        </noscript>
-        <div id="announce-slot"></div>
-        <div id="support-slot">{{ if .subSupportUrl }}<div class="support"><a class="btn support-cta" id="support-link" href="{{ .subSupportUrl }}" target="_blank" rel="noopener noreferrer" aria-label="Contact support, opens in a new tab"><span id="support-label">Contact support</span><svg class="icon icon-external" aria-hidden="true"><use href="#i-external"/></svg></a></div>{{ end }}</div>
-      </div>
-
-    </div>
+    <footer class="colophon">
+      <noscript>
+        <div class="announce">
+          <div class="announce-head"><h2 class="label">Your subscription link</h2></div>
+          {{ if .subUrl }}<p class="url-plain ltr">{{ .subUrl }}</p>{{ else }}<p class="caption">Copy this page&#39;s address from your browser.</p>{{ end }}
+          <p class="caption">Select the link and copy it into your client application. Dates, the QR code, one-tap import, and live status need JavaScript.</p>
+        </div>
+      </noscript>
+      <div id="announce-slot"></div>
+      <div id="support-slot">{{ if .subSupportUrl }}<div class="support"><a class="text-link" id="support-link" href="{{ .subSupportUrl }}" target="_blank" rel="noopener noreferrer" aria-label="Contact support, opens in a new tab"><span id="support-label">Contact support</span><svg class="icon icon-external" aria-hidden="true"><use href="#i-external"/></svg></a></div>{{ end }}</div>
+    </footer>
 
     <div class="visually-hidden" id="live-region" aria-live="polite" aria-atomic="true"></div>
   </main>

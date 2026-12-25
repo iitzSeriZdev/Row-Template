@@ -123,11 +123,11 @@ test('rt_dotenv_get reads a value the way dotenv does, and never evaluates it', 
 test('activation places one page, appends one block, restarts once; uninstall restores .env byte for byte', () => {
   withHost({}, ({ host, run }) => {
     const before = readFileSync(host.envFile);
-    const r = run([SETUP, 'rt_transaction_run pasarguard "$RT_LIVE" 2>&1 | grep -v "^transaction:" || true',
-      'echo "state=$RT_TXN_STATE"',
+    const r = run([SETUP, 'rc=0; rt_transaction_run pasarguard "$RT_LIVE" 2>/dev/null || rc=$?; echo "state=$RT_TXN_STATE rc=$rc"',
       'rc=0; rt_panel_verify pasarguard static || rc=$?; echo "static=$rc"',
       'rc=0; rt_panel_verify pasarguard live || rc=$?; echo "live=$rc"']);
     assert.equal(r.code, 0, r.err);
+    assert.match(r.out, /state=COMMITTED/);
     assert.match(r.out, /static=0/, r.err);
     assert.match(r.out, /live=0/, `the recreated container reads the new page\n${r.err}`);
 
@@ -299,7 +299,7 @@ test('verify names the database settings that outrank the page, and never writes
     const before = sha256(readFileSync(host.db));
     const r = run('rc=0; rt_panel_verify pasarguard static || rc=$?; echo "rc=$rc"');
     assert.match(r.out, /rc=0/, 'advice, never a failure');
-    assert.match(r.err, /1 admin\(s\) set their own subscription page \(sub_template\)/);
+    assert.match(r.err, /1 admin\(s\) set their own subscription page \(sub_template\)/, 'only the non-empty value counts');
     assert.match(r.err, /'disable subscription template' setting is on/);
     assert.equal(sha256(readFileSync(host.db)), before, 'the database is read, never written');
     assert.equal(r.out.includes(host.db) || r.err.includes('sqlite+aiosqlite'), false, 'the database URL is never printed');

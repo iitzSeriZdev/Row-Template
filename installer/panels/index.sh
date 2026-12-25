@@ -36,6 +36,9 @@
 RT_PANEL_3XUI_LOADED=""
 RT_PANEL_PASARGUARD_LOADED=""
 RT_PANEL_REBECCA_LOADED=""
+RT_PANEL_OPENVPN_LOADED=""
+RT_PANEL_IDONT_LOADED=""
+RT_PANEL_OVIRA_LOADED=""
 rt_panel_registry_dir="$(dirname "${BASH_SOURCE[0]}")"
 if [ -f "$rt_panel_registry_dir/3xui.sh" ]; then
   if . "$rt_panel_registry_dir/3xui.sh"; then
@@ -56,6 +59,29 @@ if [ -f "$rt_panel_registry_dir/rebecca.sh" ]; then
     RT_PANEL_REBECCA_LOADED=1
   else
     rt_err "panel registry: the rebecca adapter exists but could not be loaded"
+  fi
+fi
+if [ -f "$rt_panel_registry_dir/openvpn.sh" ]; then
+  if . "$rt_panel_registry_dir/openvpn.sh"; then
+    RT_PANEL_OPENVPN_LOADED=1
+  else
+    rt_err "panel registry: the openvpn adapter exists but could not be loaded"
+  fi
+fi
+if [ -f "$rt_panel_registry_dir/idont.sh" ]; then
+  if . "$rt_panel_registry_dir/idont.sh"; then
+    RT_PANEL_IDONT_LOADED=1
+  else
+    rt_err "panel registry: the idont adapter exists but could not be loaded"
+  fi
+fi
+# ovira.sh loads on a host for DETECTION only: it has no page to place, so
+# every transactional verb answers UNAVAILABLE from inside the adapter.
+if [ -f "$rt_panel_registry_dir/ovira.sh" ]; then
+  if . "$rt_panel_registry_dir/ovira.sh"; then
+    RT_PANEL_OVIRA_LOADED=1
+  else
+    rt_err "panel registry: the ovira adapter exists but could not be loaded"
   fi
 fi
 unset rt_panel_registry_dir
@@ -88,6 +114,9 @@ rt_panel_impl_for() {
     3xui)       if [ -n "${RT_PANEL_3XUI_LOADED:-}" ]; then printf '%s\n' "3xui"; fi ;;
     pasarguard) if [ -n "${RT_PANEL_PASARGUARD_LOADED:-}" ]; then printf '%s\n' "pasarguard"; fi ;;
     rebecca)    if [ -n "${RT_PANEL_REBECCA_LOADED:-}" ]; then printf '%s\n' "rebecca"; fi ;;
+    openvpn)    if [ -n "${RT_PANEL_OPENVPN_LOADED:-}" ]; then printf '%s\n' "openvpn"; fi ;;
+    idont)      if [ -n "${RT_PANEL_IDONT_LOADED:-}" ]; then printf '%s\n' "idont"; fi ;;
+    ovira)      if [ -n "${RT_PANEL_OVIRA_LOADED:-}" ]; then printf '%s\n' "ovira"; fi ;;
   esac
   return 0
 }
@@ -152,6 +181,27 @@ rt_panel_dispatch() {
     rebecca:verify)                rt_panel_rebecca_verify "$panel" "$@" ;;
     rebecca:restore_state)         rt_panel_rebecca_restore_state "$panel" "$@" ;;
     rebecca:uninstall_template)    rt_panel_rebecca_uninstall_template "$panel" "$@" ;;
+    openvpn:detect)                rt_panel_openvpn_detect "$panel" "$@" ;;
+    openvpn:capabilities)          rt_panel_openvpn_capabilities "$panel" "$@" ;;
+    openvpn:backup_state)          rt_panel_openvpn_backup_state "$panel" "$@" ;;
+    openvpn:install_template)      rt_panel_openvpn_install_template "$panel" "$@" ;;
+    openvpn:verify)                rt_panel_openvpn_verify "$panel" "$@" ;;
+    openvpn:restore_state)         rt_panel_openvpn_restore_state "$panel" "$@" ;;
+    openvpn:uninstall_template)    rt_panel_openvpn_uninstall_template "$panel" "$@" ;;
+    idont:detect)                  rt_panel_idont_detect "$panel" "$@" ;;
+    idont:capabilities)            rt_panel_idont_capabilities "$panel" "$@" ;;
+    idont:backup_state)            rt_panel_idont_backup_state "$panel" "$@" ;;
+    idont:install_template)        rt_panel_idont_install_template "$panel" "$@" ;;
+    idont:verify)                  rt_panel_idont_verify "$panel" "$@" ;;
+    idont:restore_state)           rt_panel_idont_restore_state "$panel" "$@" ;;
+    idont:uninstall_template)      rt_panel_idont_uninstall_template "$panel" "$@" ;;
+    ovira:detect)                  rt_panel_ovira_detect "$panel" "$@" ;;
+    ovira:capabilities)            rt_panel_ovira_capabilities "$panel" "$@" ;;
+    ovira:backup_state)            rt_panel_ovira_backup_state "$panel" "$@" ;;
+    ovira:install_template)        rt_panel_ovira_install_template "$panel" "$@" ;;
+    ovira:verify)                  rt_panel_ovira_verify "$panel" "$@" ;;
+    ovira:restore_state)           rt_panel_ovira_restore_state "$panel" "$@" ;;
+    ovira:uninstall_template)      rt_panel_ovira_uninstall_template "$panel" "$@" ;;
     *)
       rt_err "panel dispatch: no dispatch arm for implementation '$impl' verb '$verb'"
       return "$RT_PANEL_FAIL" ;;
@@ -203,8 +253,10 @@ rt_panel_refresh_page() {
   case "$impl" in
     pasarguard) rt_panel_pasarguard_refresh "$@" ;;
     rebecca)    rt_panel_rebecca_refresh "$@" ;;
+    openvpn)    rt_panel_openvpn_refresh "$@" ;;
+    idont)      rt_panel_idont_refresh "$@" ;;
     3xui)       return "$RT_PANEL_NOT_APPLICABLE" ;;
-    *)          return "$RT_PANEL_UNAVAILABLE" ;;
+    *)          return "$RT_PANEL_UNAVAILABLE" ;;    # ovira: no page to refresh
   esac
 }
 
@@ -217,6 +269,7 @@ rt_panel_preflight() {
   impl="$(rt_panel_impl_for "$panel")"
   case "$impl" in
     rebecca) rt_panel_rebecca_edition_ok ;;
+    ovira)   rt_panel_ovira_preflight ;;
     *)       return 0 ;;
   esac
 }
@@ -228,7 +281,9 @@ rt_panel_status() {
   case "$impl" in
     pasarguard) rt_panel_pasarguard_status ;;
     rebecca)    rt_panel_rebecca_status ;;
-    *)          printf 'unknown' ;;
+    openvpn)    rt_panel_openvpn_status ;;
+    idont)      rt_panel_idont_status ;;
+    *)          printf 'unknown' ;;                  # 3xui, ovira
   esac
 }
 
@@ -239,6 +294,7 @@ rt_panel_branding() {
   case "$impl" in
     pasarguard) rt_panel_pasarguard_branding || return "$RT_PANEL_UNAVAILABLE" ;;
     rebecca)    rt_panel_rebecca_branding || return "$RT_PANEL_UNAVAILABLE" ;;
-    *)          return "$RT_PANEL_UNAVAILABLE" ;;
+    idont)      rt_panel_idont_branding || return "$RT_PANEL_UNAVAILABLE" ;;
+    *)          return "$RT_PANEL_UNAVAILABLE" ;;   # 3xui, openvpn, ovira: no such setting read
   esac
 }

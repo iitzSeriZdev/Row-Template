@@ -291,22 +291,22 @@ const svcState = (f) => readFileSync(join(f.work, 'svc'), 'utf8').trim();
 /* 1. registration                                                          */
 /* ------------------------------------------------------------------------ */
 
-test('3xui is registered and reachable, as are the two panels added in 1.3.0', () => {
+test('3xui is registered and reachable, as are every panel added since (1.3.0: pasarguard, rebecca; 1.5.0: openvpn, idont; ovira detect-only)', () => {
   const r = sh(`
-    for p in 3xui pasarguard rebecca; do
+    for p in 3xui pasarguard rebecca openvpn idont ovira; do
       printf 'impl|%s|%s\\n' "$p" "$(rt_panel_impl_for "$p" || true)"
     done
     exit 0
   `);
   assert.equal(r.code, 0, r.err);
   const got = new Map(r.out.split('\n').filter(Boolean).map((l) => l.split('|').slice(1)));
-  assert.equal(got.get('3xui'), '3xui', '3xui must resolve to its real implementation');
-  assert.equal(got.get('pasarguard'), 'pasarguard', 'pasarguard resolves to its own adapter');
-  assert.equal(got.get('rebecca'), 'rebecca', 'rebecca resolves to its own adapter');
+  for (const p of ['3xui', 'pasarguard', 'rebecca', 'openvpn', 'idont', 'ovira']) {
+    assert.equal(got.get(p), p, `${p} resolves to its own adapter`);
+  }
 });
 
 test('the shipping adapters are what answer, each defining every frozen verb', () => {
-  for (const name of ['3xui', 'pasarguard', 'rebecca']) {
+  for (const name of ['3xui', 'pasarguard', 'rebecca', 'openvpn', 'idont', 'ovira']) {
     const file = join(PANELS_DIR, `${name}.sh`);
     assert.equal(existsSync(file), true, `installer/panels/${name}.sh must exist`);
     const src = read(file);
@@ -845,7 +845,7 @@ test('the adapter does not add fields to the P2 snapshot schema', () => {
 
 test('the transaction engine still contains no panel name', () => {
   const code = codeOf(read(TXN));
-  for (const w of ['3xui', 'pasarguard', 'rebecca']) {
+  for (const w of ['3xui', 'pasarguard', 'rebecca', 'openvpn', 'idont', 'ovira']) {
     assert.equal(new RegExp(w, 'i').test(code), false, `transaction.sh must not name ${w}`);
   }
   assert.equal(read(TXN).includes('3xui'), false, 'not even in a comment');

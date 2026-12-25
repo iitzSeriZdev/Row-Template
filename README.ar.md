@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  صفحة اشتراك مصقولة ومكتفية ذاتيًا للوحات <a href="https://github.com/MHSanaei/3x-ui">3X-UI</a> و<a href="https://github.com/PasarGuard/panel">PasarGuard</a> و<a href="https://github.com/rebeccapanel/Rebecca">Rebecca</a> — سبعة عشر تصميمًا، كلٌّ منها ملف HTML واحد، قابلة لإعادة التسمية بالكامل (white-label)، ودون أي طلبات إلى أطراف ثالثة من الصفحة التي يفتحها مشتركوك.
+  صفحة اشتراك مصقولة ومكتفية ذاتيًا للوحات <a href="https://github.com/MHSanaei/3x-ui">3X-UI</a> و<a href="https://github.com/PasarGuard/panel">PasarGuard</a> و<a href="https://github.com/rebeccapanel/Rebecca">Rebecca</a> و<a href="https://github.com/primeZdev/ov-panel">ov-panel</a> و<a href="https://github.com/durwinam/IDONT-PANEL">IDONT-PANEL</a> — تسعة عشر تصميمًا، كلٌّ منها ملف HTML واحد، قابلة لإعادة التسمية بالكامل (white-label)، ودون أي طلبات إلى أطراف ثالثة من الصفحة التي يفتحها مشتركوك.
 </p>
 
 <p align="center">
@@ -19,7 +19,7 @@
 <p align="center">
   <a href="LICENSE"><img alt="License" src="https://img.shields.io/github/license/iitzSeriZdev/Row-Template"></a>
   <a href="https://github.com/iitzSeriZdev/Row-Template/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/iitzSeriZdev/Row-Template?sort=semver"></a>
-  <img alt="Panels" src="https://img.shields.io/badge/panels-3X--UI%20%7C%20PasarGuard%20%7C%20Rebecca-informational">
+  <img alt="Panels" src="https://img.shields.io/badge/panels-3X--UI%20%7C%20PasarGuard%20%7C%20Rebecca%20%7C%20ov-panel%20%7C%20IDONT--PANEL-informational">
   <img alt="Platform" src="https://img.shields.io/badge/platform-Linux-lightgrey">
   <a href="https://iitzseridev.github.io/Row-Template/"><img alt="Documentation" src="https://img.shields.io/badge/docs-GitHub%20Pages-blue"></a>
 </p>
@@ -44,13 +44,13 @@
 
 - **الخصوصية في صميم التصميم.** الصفحة التي يفتحها مشتركوك لا ترسل أي طلبات إلى أطراف ثالثة. تُولَّد رموز QR داخل الصفحة نفسها، وتُحقن علامتك التجارية كنص — لا تُنفَّذ أبدًا ولا تُرسل إلى أي مكان.
 - **إعادة تسمية حقيقية بالكامل.** اسم خدمتك، ورابط الدعم الخاص بك، وشعارك. لا شيء في الصفحة المعروضة يشير إلى Row-Template.
-- **سبعة عشر تصميمًا، كلٌّ في ملف واحد.** اختر المظهر الذي يناسب خدمتك. جميع التصاميم تتشارك المزايا واللغات وفحوص الأمان نفسها — على كل لوحة مدعومة.
+- **تسعة عشر تصميمًا، كلٌّ في ملف واحد.** اختر المظهر الذي يناسب خدمتك. جميع التصاميم تتشارك المزايا واللغات وفحوص الأمان نفسها — على كل لوحة مدعومة.
 - **مصمَّم لمشتركيك.** عرض حيّ للاستهلاك وتاريخ الانتهاء، واستيراد بلمسة واحدة إلى التطبيقات الشائعة، وقائمة قابلة للبحث بالإعدادات الفردية لإضافة خادم واحد يدويًا.
-- **آمن في التشغيل.** إصدارات يُتحقَّق من مجموعها الاختباري، وتفعيل على هيئة معاملة يعيد اللوحة إلى حالتها بدقة إن فشلت أي خطوة، وتراجع بأمر واحد. لا يعدّل لوحتك أبدًا: في 3X-UI يغيّر إعدادًا واحدًا (`subThemeDir`)، وفي PasarGuard يضيف كتلة معلَّمة واحدة إلى `.env`، وفي Rebecca يضبط حقلين من إعدادات الاشتراك.
+- **آمن في التشغيل.** إصدارات يُتحقَّق من مجموعها الاختباري، وتفعيل على هيئة معاملة يعيد اللوحة إلى حالتها بدقة إن فشلت أي خطوة، وتراجع بأمر واحد. لا يعدّل لوحتك أبدًا: في 3X-UI يغيّر إعدادًا واحدًا (`subThemeDir`)، وفي PasarGuard يضيف كتلة معلَّمة واحدة إلى `.env`، وفي Rebecca يضبط حقلين من إعدادات الاشتراك، وفي ov-panel يستبدل ملف قالب واحدًا مع الاحتفاظ بأصله واستعادته.
 
 ## التصاميم
 
-يأتي Row-Template 1.4.0 بسبعة عشر تصميمًا، والتصميم الافتراضي هو Row.
+يأتي Row-Template 1.5.0 بتسعة عشر تصميمًا، والتصميم الافتراضي هو Row.
 
 <table>
   <tr>
@@ -77,12 +77,14 @@
   <tr>
     <td align="center"><img src="docs/public/previews/meter-mobile.webp" width="150" alt="Meter"><br><sub>Meter</sub></td>
     <td align="center"><img src="docs/public/previews/notebook-mobile.webp" width="150" alt="Notebook"><br><sub>Notebook</sub></td>
+    <td align="center"><img src="docs/public/previews/superr-mobile.webp" width="150" alt="Superr"><br><sub>Superr</sub></td>
+    <td align="center"><img src="docs/public/previews/dot-mobile.webp" width="150" alt="Dot"><br><sub>Dot</sub></td>
   </tr>
 </table>
 
 <sub>المعاينات مولَّدة من بيانات المشروع النموذجية. معاينات سطح المكتب والهاتف لكل تصميم موجودة في <a href="https://iitzseridev.github.io/Row-Template/ar/templates/">معرض القوالب</a>.</sub>
 
-اختر التصميم أثناء تثبيت تفاعلي جديد، أو اضبط `RT_TEMPLATE` للتثبيت عبر سكربت، أو غيّره لاحقًا من المدير (**Reconfigure branding → Template**). تحتفظ التحديثات باختيارك. قيم `RT_TEMPLATE` هي `row` و`editorial` و`canvas` و`prism` و`terminal` و`pulse` و`brutal` و`arcade` و`sketch` و`signature` و`saffron` و`pulsenova` و`prismnova` و`terminalnova` و`arcadenova` و`meter` و`notebook`.
+اختر التصميم أثناء تثبيت تفاعلي جديد، أو اضبط `RT_TEMPLATE` للتثبيت عبر سكربت، أو غيّره لاحقًا من المدير (**Reconfigure branding → Template**). تحتفظ التحديثات باختيارك. قيم `RT_TEMPLATE` هي `row` و`editorial` و`canvas` و`prism` و`terminal` و`pulse` و`brutal` و`arcade` و`sketch` و`signature` و`saffron` و`pulsenova` و`prismnova` و`terminalnova` و`arcadenova` و`meter` و`notebook` و`superr` و`dot`.
 
 ## المزايا
 
@@ -114,10 +116,12 @@
 | [3X-UI](https://github.com/MHSanaei/3x-ui) (MHSanaei) | ✅ مدعومة | تتطلب الإصدار **>= 3.6.0** |
 | [PasarGuard](https://github.com/PasarGuard/panel) | ✅ مدعومة منذ 1.3.0 | PasarGuard الإصدار **5.x** — التثبيت الرسمي عبر Docker أو التثبيت من المصدر (`pasarguard.service`) |
 | [Rebecca](https://github.com/rebeccapanel/Rebecca) | ✅ مدعومة منذ 1.3.0 | Rebecca الإصدار **1.x**، إصدار Go (التثبيت الثنائي لـ Rebecca). تفعيل تلقائي مع SQLite و`sqlite3`؛ ومع MySQL/MariaDB إعداد واحد يُدخَل في لوحة التحكم. **غير مدعومة:** صورة Docker، التي ما زالت Rebecca الإصدار 0.0.x (إصدار Python) — يرفضها المثبّت ولا يغيّر شيئًا |
+| [ov-panel](https://github.com/primeZdev/ov-panel) (primeZdev) | ✅ مدعومة منذ 1.5.0 | لوحة OpenVPN فقط، **ov-panel** (FastAPI + Jinja2، `ov-panel.service`). يستبدل التفعيل القالب الوحيد الذي تعرضه اللوحة (`frontend/templates/subscription.html`) بعد حفظ أصله، ويعيد تشغيل الخدمة العاملة مرة واحدة. لا تملك اللوحة نقطة نهاية للوضع الحيّ، لذا تعرض الصفحة الأرقام التي قدّمها الخادم؛ روابط تنزيل OpenVPN لا تُرسم بعد |
+| [IDONT-PANEL](https://github.com/durwinam/IDONT-PANEL) | ✅ مدعومة منذ 1.5.0 | تفرّع من PasarGuard، يُثبَّت تحت `/opt/idontpanel` (أو `/opt/pasarguardpro`) وبياناته في `/var/lib/idontpanel`. نفس سياق صفحة Jinja2 في PasarGuard، ويُفعَّل عبر ملف `.env` الخاص به |
 
-تستخدم اللوحات الثلاث ثلاثة محرّكات قوالب مختلفة — `html/template` في Go وJinja2 وpongo2 — لذا يُبنى كل تصميم مرة لكل لوحة، ويُختبر كل إصدار منه بعرضه بمحرّك تلك اللوحة الحقيقي. يكتشف المثبّت اللوحة الموجودة على الخادم؛ وعلى خادم فيه أكثر من لوحة يسألك (أو يقرأ `RT_PANEL`). **مدعومة** تعني توفّر القدرات السبع كلها على تلك اللوحة — الاكتشاف والتثبيت والتفعيل والتحقق والنسخ الاحتياطي والاستعادة وإلغاء التثبيت — ويختبر كلًّا منها مجموعة الاختبارات. راجع [التوافق](https://iitzseridev.github.io/Row-Template/ar/compatibility/) لتفاصيل كل لوحة.
+تستخدم اللوحات المدعومة ثلاثة محرّكات قوالب مختلفة — `html/template` في Go (3X-UI) وJinja2 (PasarGuard وIDONT-PANEL وov-panel) وpongo2 (Rebecca) — لذا يُبنى كل تصميم مرة لكل محرّك، ويُختبر كل إصدار منه بعرضه بمحرّك تلك اللوحة الحقيقي. يكتشف المثبّت اللوحة الموجودة على الخادم؛ وعلى خادم فيه أكثر من لوحة يسألك (أو يقرأ `RT_PANEL`). **مدعومة** تعني توفّر القدرات السبع كلها على تلك اللوحة — الاكتشاف والتثبيت والتفعيل والتحقق والنسخ الاحتياطي والاستعادة وإلغاء التثبيت — ويختبر كلًّا منها مجموعة الاختبارات. راجع [التوافق](https://iitzseridev.github.io/Row-Template/ar/compatibility/) لتفاصيل كل لوحة.
 
-**حدود الإصدار 1.4.0:**
+**حدود الإصدار 1.5.0:**
 
 - **صورة Docker الخاصة بـ Rebecca مرفوضة.** ما زالت 0.0.x، أي إصدار Python؛ ثبّت Rebecca 1.x بمثبّتها الثنائي (`rebecca-binary.sh`).
 - **إعداد واحد يدويًا** حين يتعذّر التفعيل التلقائي: 3X-UI دون `sqlite3`، وRebecca مع MySQL/MariaDB أو دون `sqlite3`.
@@ -126,6 +130,8 @@
 - **لا تُعرض أيقونات تطبيقات PasarGuard.** لا تحمّل الصفحة شيئًا من موقع آخر، لذا لا يُستخدم عنوان الأيقونة المضبوط في اللوحة.
 - **الأعلام تأتي من رمز أو من إيموجي، لا من اسم.** رمز ISO 3166-1 alpha-2 في اسم العقدة (`TR | Istanbul`، `RU-01`، `GB-LON-1`، `DE`) يرسم علم تلك الدولة، وكذلك إيموجي العلم. أما أسماء الدول وأسماء المدن (`Turkey - Istanbul`، `Finland Helsinki`) فلا تُستنتَج وتبقى بشارة الأحرف الأولى (monogram).
 - **لوحة واحدة لكل خادم.** يخدم التثبيت اللوحة التي ثُبّت لها؛ ولخدمة لوحة أخرى، شغّل `row-template uninstall` أولًا.
+- **ov-panel بلا تحديث حيّ**، و**روابط تنزيل OpenVPN لا تُرسم بعد**: تعرض الصفحة الأرقام التي قدّمها الخادم واللوحة لا تملك نقطة نهاية `/info`.
+- **يُكتشَف Ovira فقط.** صفحة اشتراكه مُجمَّعة داخل اللوحة ولا يمكن استبدالها؛ يرفضه المثبّت ولا يغيّر شيئًا.
 
 ## البنية
 
@@ -133,7 +139,7 @@
 flowchart TB
   subgraph build ["Build and release"]
     direction LR
-    SRC["src/<br/>runtime, styles, locales,<br/>17 design layouts"] --> BUILD["tools/build.mjs"]
+    SRC["src/<br/>runtime, styles, locales,<br/>19 design layouts"] --> BUILD["tools/build.mjs"]
     BUILD --> ART["One self-contained<br/>HTML file per design,<br/>per panel"]
     ART --> REL["tools/make-release.sh<br/>tarball + SHA256SUMS"]
   end
@@ -144,7 +150,7 @@ flowchart TB
   end
   build -- "GitHub Releases" --> host
   host -- "serves the page" --> BROWSER["Subscriber's browser"]
-  BROWSER -. "live status: ?format=info (3X-UI), /info (PasarGuard, Rebecca)" .-> host
+  BROWSER -. "live status: ?format=info (3X-UI), /info (PasarGuard, Rebecca, IDONT-PANEL)" .-> host
 ```
 
 - **ملف واحد لكل تصميم.** يضمّن `tools/build.mjs` الشيفرة المشتركة والترجمات والخطوط ومولّد QR داخل تخطيط كل تصميم، ويرفض أي تخطيط ينقصه أيٌّ من نقاط الربط (hooks) التي تحتاجها الشيفرة. ثم يرفض `tools/verify.mjs` أي ملف يحمّل شيئًا من مصدر بعيد أو يحتوي على بنية محظورة.
@@ -164,7 +170,7 @@ flowchart TB
 
 > **نظام التشغيل المُوصى به: Ubuntu 24.04 LTS (x86_64).** قد تعمل توزيعات Linux الحديثة الأخرى لكنها لم تحظَ بالمستوى نفسه من تغطية التحقق.
 
-**المتطلبات:** خادم يشغّل 3X-UI **>= 3.6.0** أو PasarGuard **5.x** أو Rebecca **1.x** (تثبيتها الثنائي؛ صورة Docker بالإصدار 0.0.x غير مدعومة)؛ وصلاحية root عليه؛ و`curl` و`tar` و`sha256sum` (متوفرة على جميع أنظمة Linux تقريبًا). ويحتاج التفعيل التلقائي في 3X-UI وRebecca أيضًا إلى `sqlite3`.
+**المتطلبات:** خادم يشغّل 3X-UI **>= 3.6.0** أو PasarGuard **5.x** أو Rebecca **1.x** (تثبيتها الثنائي؛ صورة Docker بالإصدار 0.0.x غير مدعومة) أو ov-panel (primeZdev/ov-panel) أو IDONT-PANEL؛ وصلاحية root عليه؛ و`curl` و`tar` و`sha256sum` (متوفرة على جميع أنظمة Linux تقريبًا). ويحتاج التفعيل التلقائي في 3X-UI وRebecca أيضًا إلى `sqlite3`.
 
 شغّل الأمر بصلاحية **root** على الخادم الذي يستضيف لوحتك:
 
@@ -176,7 +182,7 @@ bash <(curl -fsSL https://github.com/iitzSeriZdev/Row-Template/releases/latest/d
 
 1. ينزّل أحدث إصدار مستقر من GitHub.
 2. يتحقق من مجموعه الاختباري SHA-256 (إلزامي — دون إمكانية التجاوز).
-3. يكتشف لوحتك، ويستخرج الإصدار بأمان ويثبّته في `/etc/3x-ui/sub_templates/row-template` (3X-UI) أو `/etc/row-template` (PasarGuard وRebecca).
+3. يكتشف لوحتك، ويستخرج الإصدار بأمان ويثبّته في `/etc/3x-ui/sub_templates/row-template` (3X-UI) أو `/etc/row-template` (PasarGuard، Rebecca، IDONT-PANEL، ov-panel).
 4. في التثبيت الجديد، يعرض أداة اختيار التصميم (يُبقي Enter على Row).
 5. يطلب بيانات علامتك التجارية (اسم الخدمة، رابط الدعم، الشعار — وكلها اختيارية).
 6. يولّد الصفحة ويتحقق منها، ثم يفعّلها في اللوحة حيثما أمكن.
@@ -187,7 +193,7 @@ bash <(curl -fsSL https://github.com/iitzSeriZdev/Row-Template/releases/latest/d
 RT_TEMPLATE=editorial bash <(curl -fsSL https://github.com/iitzSeriZdev/Row-Template/releases/latest/download/install.sh)
 ```
 
-على خادم يشغّل أكثر من لوحة مدعومة، يسألك المثبّت عن اللوحة التي يخدمها. أما التثبيت الجديد عبر سكربت (غير تفاعلي) على مثل هذا الخادم **فيجب** أن يسمّيها عبر `RT_PANEL` (`3xui` أو `pasarguard` أو `rebecca`)؛ ومن دونه يتوقف المثبّت قبل أن يغيّر أي شيء:
+على خادم يشغّل أكثر من لوحة مدعومة، يسألك المثبّت عن اللوحة التي يخدمها. أما التثبيت الجديد عبر سكربت (غير تفاعلي) على مثل هذا الخادم **فيجب** أن يسمّيها عبر `RT_PANEL` (`3xui` أو `pasarguard` أو `rebecca` أو `openvpn` أو `idont`)؛ ومن دونه يتوقف المثبّت قبل أن يغيّر أي شيء:
 
 ```bash
 RT_PANEL=pasarguard bash <(curl -fsSL https://github.com/iitzSeriZdev/Row-Template/releases/latest/download/install.sh)
@@ -241,6 +247,12 @@ SUBSCRIPTION_PAGE_TEMPLATE = "row-template/index.html"
 - **يدويًا** مع MySQL/MariaDB (أو دون `sqlite3`): تبقى الصفحة موضوعة في مكانها؛ في لوحة تحكم Rebecca افتح **Settings → Subscription → Templates** واضبط **Subscription page template** على `row-template/index.html` و**Custom templates directory** على `/var/lib/rebecca/templates`.
 
 يدعم Row-Template الإصدار **1.x** من Rebecca، أي إصدار Go الذي تنشره Rebecca لتثبيتها الثنائي (`rebecca-binary.sh`). أما صورة `rebeccapanel/rebecca` على Docker Hub فما زالت إصدار 0.0.x المكتوب بـ Python، الذي لا يستطيع عرض هذه الصفحة؛ لذا يرفضها المثبّت ولا يغيّر شيئًا. ثبّت Rebecca 1.x بمثبّت Rebecca الثنائي (`rebecca-binary.sh`) لاستخدام Row-Template.
+
+**ov-panel.** لوحة ‎OpenVPN‎ فقط (‎FastAPI + Jinja2‎، خدمة ‎`ov-panel.service`‎ في ‎`/opt/ov-panel`‎) تعرض قالبًا واحدًا بالضبط: ‎`frontend/templates/subscription.html`‎. تستبدل الصفحة المولَّدة ذلك الملف استبدالًا ذرّيًا؛ ويُحفظ الأصل في مجلد حالة ‎Row-Template‎ (لا داخل مجلد اللوحة أبدًا)، وتُعاد خدمة تعمل مرة واحدة للتشغيل، ويستعيد التراجع أو إلغاء التثبيت الأصل ما دام مطابقًا بايتًا ببايت للنسخة المحفوظة. لا تملك اللوحة نقطة نهاية للحالة الحيّة، لذا تعرض الصفحة الأرقام التي قدّمها الخادم.
+
+**IDONT-PANEL.** تفرّع من ‎PasarGuard‎ تحت ‎`/opt/idontpanel`‎ (المسار القديم ‎`/opt/pasarguardpro`‎) وبياناته في ‎`/var/lib/idontpanel`‎. تُوضع الصفحة في ‎`<templates>/row-template/index.html`‎ وتُختار بكتلة معلَّمة تُضاف إلى ‎`.env`‎ اللوحة (‎`CUSTOM_TEMPLATES_DIRECTORY`‎ و‎`SUBSCRIPTION_PAGE_TEMPLATE`‎)، كما في ‎PasarGuard‎؛ وتُعاد اللوحة العاملة مرة واحدة، ويزيل إلغاء التثبيت الكتلة ويعيد ‎`.env`‎ إلى بايتاته السابقة بالضبط. تُحدَّث الحالة الحيّة من ‎`/<token>/info`‎ كما في ‎PasarGuard‎.
+
+**Ovira.** يُكتشَف فقط: صفحة اشتراكه مُجمَّعة داخل الملف الثنائي المغلق ولا يمكن استبدالها، لذا يرفضه المثبّت ولا يغيّر شيئًا.
 
 ## الاستخدام
 

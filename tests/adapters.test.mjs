@@ -21,7 +21,7 @@ import { build } from '../tools/build.mjs';
 import { normalize, readDocument } from '../src/scripts/model.js';
 import { extractIsland, validateModel, validateIsland, MODEL_FIELDS } from '../tools/contract.mjs';
 import {
-  PANELS, ADAPTER_INTERFACE, assertAdapter, adapterFor, referencePanel, emitterFor,
+  PANELS, ADAPTER_INTERFACE, assertAdapter, adapterFor, referencePanel, emitterFor, buildablePanelIds,
 } from '../tools/panels.mjs';
 import { adapter, island as toIsland, livePath, id as panelId, emitter } from '../tools/adapters/3xui.mjs';
 import { livePath as pgLivePath } from '../tools/adapters/pasarguard.mjs';
@@ -113,15 +113,19 @@ test('the registry exposes the reference adapter and every panel now carries one
 
   /* PasarGuard went active in Phase 3C and Rebecca in Phase 4E; each has its own
      suite (tests/adapters-pasarguard.test.mjs, tests/adapters-rebecca.test.mjs).
-     No panel is planned any more, so this asserts the whole registry. */
-  assert.equal(PANELS.pasarguard.status, 'active');
-  assert.ok(PANELS.pasarguard.adapter, 'PasarGuard is active, so it carries an adapter');
-  assert.equal(PANELS.rebecca.status, 'active');
-  assert.ok(PANELS.rebecca.adapter, 'Rebecca is active, so it carries an adapter');
-
-  for (const id of ['3xui', 'pasarguard', 'rebecca']) {
+     1.5.0 adds ov-panel (openvpn) and IDONT PANEL (idont), suites
+     tests/adapters-openvpn.test.mjs and tests/adapters-idont.test.mjs. The one
+     panel left planned is Ovira: no adapter, and the builder refuses it. */
+  for (const [id, em] of [['pasarguard', 'jinja2'], ['rebecca', 'pongo2'], ['openvpn', 'jinja2'], ['idont', 'jinja2']]) {
+    assert.equal(PANELS[id].status, 'active', id + ' is active');
+    assert.ok(PANELS[id].adapter, id + ' is active, so it carries an adapter');
+    assert.equal(emitterFor(id), em, id + ' emitter');
     assert.ok(adapterFor(id), id + ' must resolve an adapter');
   }
+  assert.equal(PANELS.ovira.status, 'planned');
+  assert.equal(PANELS.ovira.adapter, null, 'Ovira is planned: no adapter exists');
+  assert.equal(adapterFor('ovira'), null);
+  assert.deepEqual(buildablePanelIds(), ['3xui', 'pasarguard', 'rebecca', 'openvpn', 'idont']);
 });
 
 /* --- livePath matches the runtime's own construction -------------------- */
@@ -190,7 +194,7 @@ test('the adapter never carries the subscriber address', () => {
 
 /* --- nothing was rebuilt ------------------------------------------------ */
 
-test('the 17 artifacts are byte-identical to their committed locks', () => {
+test('the 19 artifacts are byte-identical to their committed locks', () => {
   const source = readFileSync(join(ROOT, 'tests', 'build.test.mjs'), 'utf8');
   const locked = {};
   for (const m of source.matchAll(/^\s*\['([a-z]+)', (\d+), '([0-9a-f]{64})'\],/gm)) locked[m[1]] = +m[2];
@@ -198,7 +202,7 @@ test('the 17 artifacts are byte-identical to their committed locks', () => {
     const id = m[2] === 'Row' ? 'row' : m[2] === 'Pulse Nova' ? 'pulsenova' : m[2].toLowerCase();
     locked[id] = +m[1];
   }
-  assert.equal(Object.keys(locked).length, 17);
+  assert.equal(Object.keys(locked).length, 19);
   for (const id of templateIds()) {
     assert.equal(Buffer.byteLength(ARTIFACTS[id], 'utf8'), locked[id], id + ' must not move');
   }

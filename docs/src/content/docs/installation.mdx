@@ -1,6 +1,6 @@
 ---
 title: Installation
-description: Install Row-Template on 3X-UI, PasarGuard or Rebecca in one command, then verify it.
+description: Install Row-Template on 3X-UI, PasarGuard, Rebecca, OV-Panel, IDONT-PANEL or Ovira in one command, then verify it.
 ---
 
 Three steps. Each one tells you what you should see, and what to do if you do not.
@@ -36,7 +36,7 @@ optional.
 | Message | What it means | What to do |
 |---|---|---|
 | `3x-ui <version> is below the required minimum 3.6.0; not installing` | Your panel is older than the supported minimum. | Update 3X-UI first, then re-run. |
-| `no supported panel was detected on this host: …` | Neither 3X-UI nor PasarGuard nor Rebecca was found. | Install the panel first, with its official installer, then re-run. |
+| `no supported panel was detected on this host: …` | No supported panel was found. | Install the panel first, with its official installer, then re-run. |
 | `<panel> looks partly installed (only one of its files was found); it is not treated as present.` | Only one sign of the panel was found, so the installer will not guess. | Finish or repair the panel's installation, then re-run. |
 | `more than one panel is installed here (…); choose one with RT_PANEL=3xui\|pasarguard\|rebecca.` | A non-interactive install on a server with several panels. | Re-run with `RT_PANEL` set to the panel to serve. |
 | `RT_PANEL=<panel>, but <panel> was not detected on this host.` | `RT_PANEL` names a panel that is not installed on this server. | Set `RT_PANEL` to a panel that is installed here. |

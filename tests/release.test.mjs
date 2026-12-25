@@ -10,7 +10,7 @@
    host or configures a panel to use one — that is the installer's business and
    it is deliberately untouched.
 
-   BUILD COST. A release build rebuilds 15 artifacts and 45 shells and gzips a
+   BUILD COST. A release build rebuilds 19 artifacts and 95 shells and gzips a
    multi-megabyte payload; under the sandbox that costs minutes, not seconds.
    Every test that only INSPECTS the payload therefore shares ONE build, so added
    coverage does not add build time. Only the determinism test builds again, and
@@ -186,13 +186,13 @@ test('the release payload ships every panel shell for every design, with checksu
   const { payload } = sharedPayload();
   const shellRoot = join(payload, 'shells');
 
-  // all three families, and nothing else
+  // every buildable panel family, and nothing else
   assert.deepEqual(readdirSync(shellRoot).sort(), buildablePanelIds().sort(),
     'shells/ must contain exactly the buildable panels');
-  /* Buildable, not supported: a shell is packaged for every panel in the
-     registry, but only 3X-UI can be installed (see panel-support.test.mjs). */
-  assert.deepEqual(buildablePanelIds().sort(), ['3xui', 'pasarguard', 'rebecca'],
-    'the three buildable panels');
+  /* Buildable: a shell is packaged for every panel with an adapter; Ovira
+     (planned, detect-only) gets none (see panel-support.test.mjs). */
+  assert.deepEqual(buildablePanelIds().sort(), ['3xui', 'idont', 'openvpn', 'pasarguard', 'rebecca'],
+    'the five buildable panels (Ovira is detect-only: no shells)');
 
   // every design, under every panel
   for (const panel of buildablePanelIds()) {
@@ -266,7 +266,7 @@ test('the release tarball is byte-deterministic', () => {
 /* The management library's companions: what rt_panels_load and
    rt_transaction_load source, so what a release must ship and an install
    must put next to the library. */
-const COMPANIONS = ['lib/transaction.sh', 'panels/3xui.sh', 'panels/index.sh', 'panels/interface.sh', 'panels/pasarguard.sh', 'panels/rebecca.sh'];
+const COMPANIONS = ['lib/transaction.sh', 'panels/3xui.sh', 'panels/idont.sh', 'panels/index.sh', 'panels/interface.sh', 'panels/openvpn.sh', 'panels/ovira.sh', 'panels/pasarguard.sh', 'panels/rebecca.sh'];
 
 /* installer/lib/row-template.sh exactly as released in v1.1.0; see its README. */
 const V110_LIB = join(ROOT, 'tests', 'fixtures', 'installer-1.1.0', 'row-template.sh');

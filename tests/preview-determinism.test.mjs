@@ -8,7 +8,7 @@
  *      renders a different date on a different day;
  *   2. the page derives its expiry caption from the *reader's* clock, so even a
  *      fixture pinned to a fixed instant renders one day less on a later day;
- *   3. the preview server serves sixteen of the seventeen designs out of
+ *   3. the preview server serves eighteen of the nineteen designs out of
  *      dist/templates/**, which `npm run build` does not write, so a capture
  *      could photograph stale artifacts and still report success.
  *
@@ -32,6 +32,7 @@ import { createHash } from 'node:crypto';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import vm from 'node:vm';
+import { build } from '../tools/build.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (...p) => readFileSync(join(ROOT, ...p), 'utf8');
@@ -232,24 +233,19 @@ test('the pinned instant reproduces the baseline caption as well as the date', (
 
 /* --- the freshness invariant, executed ----------------------------------- */
 
-test('an all-template build produces seventeen fresh artifacts', () => {
+test('an all-template build produces nineteen fresh artifacts', () => {
   const ids = read('tools', 'templates.mjs').match(/^\s{2}(\w+):\s*\{/gm) || [];
-  assert.ok(ids.length >= 17, 'expected at least 17 templates in the registry');
+  assert.ok(ids.length >= 19, 'expected at least 19 templates in the registry');
 
   const r = spawnSync('node', [join('tools', 'build.mjs'), '--all', '--quiet'], {
     cwd: ROOT, encoding: 'utf8',
   });
   assert.equal(r.status, 0, `tools/build.mjs --all failed: ${r.stderr || r.stdout}`);
 
-  const newest = (dir) => {
-    let n = 0;
-    for (const e of readdirSync(dir, { withFileTypes: true })) {
-      const p = join(dir, e.name);
-      n = Math.max(n, e.isDirectory() ? newest(p) : statSync(p).mtimeMs);
-    }
-    return n;
-  };
-  const srcNewest = newest(join(ROOT, 'src'));
+  /* Freshness is proven by content, not by clock: the build skips files whose
+     bytes are already current, so an untouched artifact keeps an old mtime
+     after a fresh build. The capture script rebuilds each artifact in memory
+     and refuses any file that differs; the test mirrors that comparison. */
 
   /* Every artifact the preview server can serve, which is Row plus each design
      under dist/templates/ — exactly what previewTemplates() resolves. */
@@ -260,11 +256,12 @@ test('an all-template build produces seventeen fresh artifacts', () => {
       .map((e) => join(ROOT, 'dist', 'templates', e.name, 'template.html')),
   ];
 
-  assert.equal(served.length, 17, `the preview server should see 17 artifacts, saw ${served.length}`);
+  assert.equal(served.length, 19, `the preview server should see 19 artifacts, saw ${served.length}`);
+  const idOf = (p) => (p === join(ROOT, 'template', 'index.html') ? 'row' : dirname(p).split(/[\\/]/).pop());
   for (const p of served) {
     assert.ok(existsSync(p), `${p} should exist after an --all build`);
-    assert.ok(statSync(p).mtimeMs >= srcNewest,
-      `${p} is older than src/ — the preflight would refuse this tree`);
+    assert.ok(readFileSync(p).equals(Buffer.from(build(true, idOf(p)).html, 'utf8')),
+      `${p} differs from the current sources — the preflight would refuse this tree`);
   }
 });
 
@@ -313,7 +310,7 @@ const sha256 = (buf) => createHash('sha256').update(buf).digest('hex');
 const entryName = (e) => `${e.id}-${e.mode}.webp`;
 
 /* The registry is the source of truth for which ids exist; the manifest has to
-   cover exactly it, not merely a plausible-looking 34 files. */
+   cover exactly it, not merely a plausible-looking 38 files. */
 const { templateIds } = await import(pathToFileURL(join(ROOT, 'tools', 'templates.mjs')).href);
 const REGISTRY = templateIds();
 
@@ -325,11 +322,11 @@ const ON_DISK = new Map(
 );
 
 test('the preview registry and the manifest agree on size', () => {
-  assert.equal(REGISTRY.length, 17,
-    `the registry should list exactly 17 templates, listed ${REGISTRY.length}`);
-  assert.equal(MANIFEST.total, 34, `manifest.total should be 34, is ${MANIFEST.total}`);
-  assert.equal(MANIFEST.entries.length, 34,
-    `the manifest should carry 34 entries, carries ${MANIFEST.entries.length}`);
+  assert.equal(REGISTRY.length, 19,
+    `the registry should list exactly 19 templates, listed ${REGISTRY.length}`);
+  assert.equal(MANIFEST.total, 38, `manifest.total should be 38, is ${MANIFEST.total}`);
+  assert.equal(MANIFEST.entries.length, 38,
+    `the manifest should carry 38 entries, carries ${MANIFEST.entries.length}`);
 
   /* Exactly desktop + mobile for every id, and no pair described twice. */
   const pairs = MANIFEST.entries.map(entryName);
@@ -353,7 +350,7 @@ test('every manifest entry has a file, and no preview is orphaned', () => {
   assert.deepEqual([...ON_DISK.keys()].filter((f) => !claimed.includes(f)), [],
     'preview files exist that the manifest does not describe');
 
-  assert.equal(ON_DISK.size, 34, `expected 34 preview files on disk, found ${ON_DISK.size}`);
+  assert.equal(ON_DISK.size, 38, `expected 38 preview files on disk, found ${ON_DISK.size}`);
 });
 
 test('every manifest entry matches its file byte for byte', () => {
@@ -385,10 +382,10 @@ test('the manifest totals are the real totals', () => {
   const unique = new Set(MANIFEST.entries.map((e) => e.sha256)).size;
   assert.equal(MANIFEST.uniqueHashes, unique,
     `uniqueHashes ${MANIFEST.uniqueHashes} is not the real count, ${unique}`);
-  assert.equal(unique, 34, `34 previews should be 34 distinct images, found ${unique}`);
+  assert.equal(unique, 38, `38 previews should be 38 distinct images, found ${unique}`);
 
   /* And distinct on disk, not just distinct as the manifest repeats them: a
      duplicated capture would otherwise still satisfy every count above. */
-  assert.equal(new Set(ON_DISK.values()).size, 34,
-    'the preview files on disk are not 34 distinct images');
+  assert.equal(new Set(ON_DISK.values()).size, 38,
+    'the preview files on disk are not 38 distinct images');
 });

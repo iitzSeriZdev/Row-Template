@@ -33,6 +33,8 @@
 import { adapter as xuiAdapter } from './adapters/3xui.mjs';
 import { adapter as pgAdapter } from './adapters/pasarguard.mjs';
 import { adapter as rebeccaAdapter } from './adapters/rebecca.mjs';
+import { adapter as openvpnAdapter } from './adapters/openvpn.mjs';
+import { adapter as idontAdapter } from './adapters/idont.mjs';
 
 /* The three shell dialects the transpiler can emit. Kept as a closed set for
    the same reason the template registry is closed: an unknown emitter must
@@ -92,6 +94,44 @@ export const PANELS = {
        timestamp that must be read as UTC, which is the trap this adapter exists
        to close. `on_hold` is refused, as it is for PasarGuard. */
     adapter: rebeccaAdapter,
+  },
+  openvpn: {
+    id: 'openvpn',
+    name: 'ov-panel',
+    status: 'active',
+    emitter: 'jinja2',
+    /* primeZdev/ov-panel: an OpenVPN-only panel whose subscription page is a
+       single Jinja2 template (frontend/templates/subscription.html) rendered
+       by FastAPI with {name, expiry_date, total, used, is_active,
+       ovpn_download_links}. There is no /info endpoint, so livePath is null
+       and the page is never polled. `expiry_date` is a calendar date (read as
+       UTC midnight) and `total` may be NULL (kept as unknown, never 0). */
+    adapter: openvpnAdapter,
+  },
+  idont: {
+    id: 'idont',
+    name: 'IDONT PANEL',
+    status: 'active',
+    emitter: 'jinja2',
+    /* durwinam/IDONT-PANEL: a PasarGuard fork. Same Jinja2 engine, same
+       {user, brand_name, links, announce, announce_url, apps} page context,
+       same /{token}/info live endpoint. */
+    adapter: idontAdapter,
+  },
+  ovira: {
+    id: 'ovira',
+    name: 'Ovira',
+    status: 'planned',
+    emitter: 'go',
+    /* Erfan-XRay/Ovira is a closed-source Go binary ("burrow", v2.7.0). The
+       installer detects it, but its subscription page is compiled into the
+       binary and themed only through the panel's own settings (subTheme,
+       subAccent, brandName, supportUrl, channelUrl) — there is NO custom
+       page / template file / override hook, and its own docs say so. So no
+       adapter exists, the builder refuses it, and the installer reports
+       detection only (see installer/panels/ovira.sh). A `planned` panel with
+       no adapter is the registry's way of saying exactly that. */
+    adapter: null,
   },
 };
 

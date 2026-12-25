@@ -205,7 +205,7 @@ test('a known panel with no implementation is UNAVAILABLE, never SUCCESS and nev
      payload missing its file leaves exactly this state). The property is
      unchanged; only the way the fixture reaches it moved from "no file was ever
      written" to "the file is absent from this build". */
-  const UNIMPLEMENTED = ['pasarguard', 'rebecca'];
+  const UNIMPLEMENTED = ['pasarguard', 'rebecca', 'openvpn', 'idont', 'ovira'];
   const verbs = [
     ['detect'],
     ['capabilities'],
@@ -222,7 +222,7 @@ test('a known panel with no implementation is UNAVAILABLE, never SUCCESS and nev
       rows.push([p + '-' + v[0] + (v[1] ? '-' + v[1] : ''), 'rt_panel_' + v[0], p, ...v.slice(1)].join('\t'));
     }
   }
-  const got = statusTable(rows, 'RT_PANEL_PASARGUARD_LOADED=""; RT_PANEL_REBECCA_LOADED=""');
+  const got = statusTable(rows, 'RT_PANEL_PASARGUARD_LOADED=""; RT_PANEL_REBECCA_LOADED=""; RT_PANEL_OPENVPN_LOADED=""; RT_PANEL_IDONT_LOADED=""; RT_PANEL_OVIRA_LOADED=""');
   for (const p of UNIMPLEMENTED) {
     for (const v of verbs) {
       const k = p + '-' + v[0] + (v[1] ? '-' + v[1] : '');
@@ -237,7 +237,7 @@ test('every implemented panel is driven, and an absent adapter is still refused'
      adapter, and the same panels stop at the registry the moment their adapter
      is absent from the build. */
   const probe = `
-    for p in 3xui pasarguard rebecca; do
+    for p in 3xui pasarguard rebecca openvpn idont ovira; do
       printf 'impl-%s|%s\\n' "$p" "$(rt_panel_impl_for "$p" || true)"
       rc=0; rt_panel_capabilities "$p" >/dev/null 2>&1 || rc=$?
       printf 'caps-%s|%s\\n' "$p" "$rc"
@@ -251,15 +251,15 @@ test('every implemented panel is driven, and an absent adapter is still refused'
   const r = sh(probe);
   assert.equal(r.code, 0, r.err);
   const got = parse(r.out);
-  for (const p of ['3xui', 'pasarguard', 'rebecca']) {
+  for (const p of ['3xui', 'pasarguard', 'rebecca', 'openvpn', 'idont', 'ovira']) {
     assert.equal(got.get(`impl-${p}`), p, `${p} must resolve to its real implementation`);
     assert.equal(got.get(`caps-${p}`), '0', `${p} reports its real capabilities`);
   }
-  const absent = sh('RT_PANEL_PASARGUARD_LOADED=""; RT_PANEL_REBECCA_LOADED=""\n' + probe);
+  const absent = sh('RT_PANEL_PASARGUARD_LOADED=""; RT_PANEL_REBECCA_LOADED=""; RT_PANEL_OPENVPN_LOADED=""; RT_PANEL_IDONT_LOADED=""; RT_PANEL_OVIRA_LOADED=""\n' + probe);
   assert.equal(absent.code, 0, absent.err);
   const gone = parse(absent.out);
   assert.equal(gone.get('impl-3xui'), '3xui', 'a loaded adapter is unaffected');
-  for (const p of ['pasarguard', 'rebecca']) {
+  for (const p of ['pasarguard', 'rebecca', 'openvpn', 'idont', 'ovira']) {
     assert.equal(gone.get(`impl-${p}`), '', `${p} without its adapter must resolve to nothing`);
     assert.equal(gone.get(`caps-${p}`), '2', `${p} without its adapter never reaches one`);
   }
@@ -344,16 +344,18 @@ test('UNAVAILABLE (2) and FAILURE (1) are never conflated', () => {
 /* 3. closed panel enum                                                     */
 /* ------------------------------------------------------------------------ */
 
-test('the closed panel enum accepts exactly the three panels and nothing else', () => {
+test('the closed panel enum accepts exactly the known panels and nothing else', () => {
+  /* 1.3.0: 3xui, pasarguard, rebecca. 1.5.0: + openvpn, idont (a page each)
+     and ovira (detect only). Anything else is refused. */
   const r = sh(`
     for p in "$@"; do rt_panel_id_ok "$p" && echo "ok:$p"; done
     echo "checked:$(($#))"
-  `, ['3xui', 'pasarguard', 'rebecca']);
+  `, ['3xui', 'pasarguard', 'rebecca', 'openvpn', 'idont', 'ovira']);
   assert.equal(r.code, 0, r.err);
-  for (const p of ['3xui', 'pasarguard', 'rebecca']) assert.match(r.out, new RegExp('ok:' + p + '$', 'm'));
-  assert.match(r.out, /checked:3/);
-  assert.equal(/ok:(?!3xui$|pasarguard$|rebecca$)/m.test(r.out), false,
-    'nothing outside the three may be accepted');
+  for (const p of ['3xui', 'pasarguard', 'rebecca', 'openvpn', 'idont', 'ovira']) assert.match(r.out, new RegExp('ok:' + p + '$', 'm'));
+  assert.match(r.out, /checked:6/);
+  assert.equal(/ok:(?!3xui$|pasarguard$|rebecca$|openvpn$|idont$|ovira$)/m.test(r.out), false,
+    'nothing outside the six may be accepted');
 });
 
 test('the interface does not redeclare or extend the panel enum', () => {
@@ -425,11 +427,11 @@ test('capability output is deterministic and machine-readable', () => {
      `sh()` trims stdout, so the exit status is captured separately rather than
      echoed into the same stream — mixing the two made an earlier version of
      this case assert against its own probe output instead of the interface's. */
-  const a = sh('RT_PANEL_PASARGUARD_LOADED=""; RT_PANEL_REBECCA_LOADED=""; rt_panel_capabilities pasarguard 2>/dev/null || true');
-  const b = sh('RT_PANEL_PASARGUARD_LOADED=""; RT_PANEL_REBECCA_LOADED=""; rt_panel_capabilities pasarguard 2>/dev/null || true');
+  const a = sh('RT_PANEL_PASARGUARD_LOADED=""; RT_PANEL_REBECCA_LOADED=""; RT_PANEL_OPENVPN_LOADED=""; RT_PANEL_IDONT_LOADED=""; RT_PANEL_OVIRA_LOADED=""; rt_panel_capabilities pasarguard 2>/dev/null || true');
+  const b = sh('RT_PANEL_PASARGUARD_LOADED=""; RT_PANEL_REBECCA_LOADED=""; RT_PANEL_OPENVPN_LOADED=""; RT_PANEL_IDONT_LOADED=""; RT_PANEL_OVIRA_LOADED=""; rt_panel_capabilities pasarguard 2>/dev/null || true');
   assert.equal(a.out, b.out, 'two runs must produce identical bytes');
   assert.equal(a.out, '', 'a panel without its adapter must print NOTHING on stdout');
-  const st = statusTable([['caps', 'rt_panel_capabilities', 'pasarguard'].join('\t')], 'RT_PANEL_PASARGUARD_LOADED=""; RT_PANEL_REBECCA_LOADED=""');
+  const st = statusTable([['caps', 'rt_panel_capabilities', 'pasarguard'].join('\t')], 'RT_PANEL_PASARGUARD_LOADED=""; RT_PANEL_REBECCA_LOADED=""; RT_PANEL_OPENVPN_LOADED=""; RT_PANEL_IDONT_LOADED=""; RT_PANEL_OVIRA_LOADED=""');
   assert.equal(st.caps, 2, 'and must report UNAVAILABLE');
   /* An IMPLEMENTED panel prints exactly its tokens and nothing else: no prose,
      no header, no decoration, byte-identical across runs. Narrowed to a panel
@@ -439,6 +441,9 @@ test('capability output is deterministic and machine-readable', () => {
     '3xui': 'db_activation selection_read selection_write service_control static_verify',
     pasarguard: 'env_activation file_placement live_verify selection_read selection_write service_control static_verify',
     rebecca: 'db_activation file_placement selection_read selection_write static_verify',
+    openvpn: 'file_placement service_control static_verify',
+    idont: 'env_activation file_placement live_verify selection_read selection_write service_control static_verify',
+    ovira: '',
   };
   for (const [panel, tokens] of Object.entries(EXPECTED)) {
     const c = sh(`rt_panel_capabilities ${panel} 2>/dev/null || true`);
@@ -453,7 +458,7 @@ test('capability output is deterministic and machine-readable', () => {
   }
   /* No prose may ever reach the machine channel from any verb. */
   const r = sh(`
-    RT_PANEL_PASARGUARD_LOADED=""; RT_PANEL_REBECCA_LOADED=""
+    RT_PANEL_PASARGUARD_LOADED=""; RT_PANEL_REBECCA_LOADED=""; RT_PANEL_OPENVPN_LOADED=""; RT_PANEL_IDONT_LOADED=""; RT_PANEL_OVIRA_LOADED=""
     for v in detect capabilities backup_state verify restore_state uninstall_template; do
       out="$(rt_panel_$v pasarguard 2>/dev/null || true)"
       [ -n "$out" ] && echo "STDOUT-FROM:$v[$out]"
@@ -549,18 +554,19 @@ test('the panels directory holds the contract plus exactly the authorised adapte
   const r = sh('ls installer/panels/');
   assert.equal(r.code, 0, r.err);
   const files = r.out.split('\n').map((s) => s.trim()).filter(Boolean).sort();
-  assert.deepEqual(files, ['3xui.sh', 'index.sh', 'interface.sh', 'pasarguard.sh', 'rebecca.sh'],
-    'expected the two contract files plus the three authorised adapters, found: ' + files.join(', '));
-  /* And the registry reaches exactly those three implementations through its
+  assert.deepEqual(files, ['3xui.sh', 'idont.sh', 'index.sh', 'interface.sh', 'openvpn.sh', 'ovira.sh', 'pasarguard.sh', 'rebecca.sh'],
+    'expected the two contract files plus the six authorised adapters, found: ' + files.join(', '));
+  /* And the registry reaches exactly those six implementations through its
      one lookup. */
   const idx = codeOf(read(INDEX));
   assert.match(idx, /rt_panel_impl_for/, 'the registry must expose one lookup');
-  for (const p of ['3xui', 'pasarguard', 'rebecca']) {
+  for (const p of ['3xui', 'pasarguard', 'rebecca', 'openvpn', 'idont', 'ovira']) {
     assert.match(idx, new RegExp(`rt_panel_${p}_`), `the registry must reach the ${p} adapter`);
   }
   /* every dispatch arm for `detect`: exactly one per adapter, and no other */
   assert.deepEqual([...new Set(idx.match(/rt_panel_[a-z0-9]+_detect "\$panel"/g) || [])].sort(),
-    ['rt_panel_3xui_detect "$panel"', 'rt_panel_pasarguard_detect "$panel"', 'rt_panel_rebecca_detect "$panel"'],
+    ['rt_panel_3xui_detect "$panel"', 'rt_panel_idont_detect "$panel"', 'rt_panel_openvpn_detect "$panel"',
+      'rt_panel_ovira_detect "$panel"', 'rt_panel_pasarguard_detect "$panel"', 'rt_panel_rebecca_detect "$panel"'],
     'and no other adapter');
 });
 
@@ -607,7 +613,7 @@ test('verify supports static and live, and rejects any other mode', () => {
     ['bogus', 'rt_panel_verify', '3xui', 'bogus'].join('\t'),
     ['upper', 'rt_panel_verify', '3xui', 'STATIC'].join('\t'),
     ['none', 'rt_panel_verify', '3xui'].join('\t'),
-  ], 'RT_PANEL_PASARGUARD_LOADED=""; RT_PANEL_REBECCA_LOADED=""');
+  ], 'RT_PANEL_PASARGUARD_LOADED=""; RT_PANEL_REBECCA_LOADED=""; RT_PANEL_OPENVPN_LOADED=""; RT_PANEL_IDONT_LOADED=""; RT_PANEL_OVIRA_LOADED=""');
   /* static and live are accepted modes: they reach the implementation and get
      UNAVAILABLE (2), not FAILURE (1). A mode rejected by validation is 1.
      Acceptance is asserted on a panel whose adapter is ABSENT from the build,

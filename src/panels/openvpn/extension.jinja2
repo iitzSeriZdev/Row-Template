@@ -1,0 +1,30 @@
+{#- ==========================================================================
+  Row-Template -> ov-panel: what only an ov-panel page carries.
+
+  tools/shell.mjs inserts this into the body, inside the autoescape block, just
+  before the locale island. A 3X-UI page has neither element, and the runtime
+  then behaves exactly as it always has.
+
+    #ovpn-primary-links  ov-panel hands the page its OpenVPN profiles as
+                       ovpn_download_links ({node name: absolute download
+                       URL}), not as share links. The prelude turns that map
+                       into rt_links; this element writes the rows as data:
+                       one <i data-name data-url> per node. The id is our
+                       own: the layout already carries #links-source (the
+                       share-link list, which is empty on ov-panel) and a
+                       second element with that id would be a duplicate. A
+                       node name or URL containing markup is escaped by the
+                       autoescape block and can never become an element or a
+                       template action.
+
+    #panel-data          provenance only: data-panel="openvpn" tells the
+                       runtime which panel rendered the page (src/scripts/
+                       model.js readPanel accepts it). ov-panel has no /info
+                       endpoint and src/scripts/live.js NO_POLL lists this
+                       panel: the poller halts without a timer or a request,
+                       so the marker cannot cause a poll. The page is
+                       rendered once per request with complete data.
+  No #apps-source: ov-panel publishes no application list in its context.
+========================================================================== -#}
+<div id="ovpn-primary-links" hidden>{%- for rt_link in rt_links -%}<i data-name="{{ rt_link.name }}" data-url="{{ rt_link.url }}"></i>{%- endfor -%}</div>
+<div id="panel-data" hidden data-panel="openvpn"></div>

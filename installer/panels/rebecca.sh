@@ -286,7 +286,7 @@ rt_panel_rebecca_shell_ok() {
   # A Rebecca shell this release can serve: valid, with the context prelude and
   # the explicit autoescape block. Anything older is refused.
   local f="$1"
-  rt_validate_template "$f" >/dev/null 2>&1 || return 1
+  if [ "${RT_SKIP_VALIDATE:-}" != 1 ]; then rt_validate_template "$f" >/dev/null 2>&1 || return 1; fi
   LC_ALL=C grep -Fq 'Row-Template, Rebecca page context' "$f" 2>/dev/null || return 1
   LC_ALL=C grep -Fq '{%- autoescape on -%}' "$f" 2>/dev/null || return 1
   LC_ALL=C grep -Fq '{%- endautoescape %}' "$f" 2>/dev/null || return 1

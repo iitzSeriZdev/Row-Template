@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  A polished, self-contained subscription page for <a href="https://github.com/MHSanaei/3x-ui">3X-UI</a>, <a href="https://github.com/PasarGuard/panel">PasarGuard</a> and <a href="https://github.com/rebeccapanel/Rebecca">Rebecca</a> panels — seventeen designs, each a single HTML file, fully white-label, with no third-party requests from the page your subscribers open.
+  A polished, self-contained subscription page for <a href="https://github.com/MHSanaei/3x-ui">3X-UI</a>, <a href="https://github.com/PasarGuard/panel">PasarGuard</a> and <a href="https://github.com/rebeccapanel/Rebecca">Rebecca</a>, <a href="https://github.com/primeZdev/ov-panel">ov-panel</a> and <a href="https://github.com/durwinam/IDONT-PANEL">IDONT-PANEL</a> panels — nineteen designs, each a single HTML file, fully white-label, with no third-party requests from the page your subscribers open.
 </p>
 
 <p align="center">
@@ -20,7 +20,7 @@
 <p align="center">
   <a href="LICENSE"><img alt="License" src="https://img.shields.io/github/license/iitzSeriZdev/Row-Template"></a>
   <a href="https://github.com/iitzSeriZdev/Row-Template/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/iitzSeriZdev/Row-Template?sort=semver"></a>
-  <img alt="Panels" src="https://img.shields.io/badge/panels-3X--UI%20%7C%20PasarGuard%20%7C%20Rebecca-informational">
+  <img alt="Panels" src="https://img.shields.io/badge/panels-3X--UI%20%7C%20PasarGuard%20%7C%20Rebecca%20%7C%20ov-panel%20%7C%20IDONT--PANEL-informational">
   <img alt="Platform" src="https://img.shields.io/badge/platform-Linux-lightgrey">
   <a href="https://iitzseridev.github.io/Row-Template/"><img alt="Documentation" src="https://img.shields.io/badge/docs-GitHub%20Pages-blue"></a>
 </p>
@@ -37,7 +37,7 @@
 
 ## What it is
 
-3X-UI, PasarGuard and Rebecca can each serve a custom page to subscribers instead of their built-in one. Row-Template is that page: a subscriber opens their subscription link and sees their plan, their usage, their expiry date, and one-tap ways to add the subscription to the app they use.
+3X-UI, PasarGuard, Rebecca, IDONT-PANEL and ov-panel (primeZdev/ov-panel) can each serve a custom page to subscribers instead of their built-in one. Row-Template is that page: a subscriber opens their subscription link and sees their plan, their usage, their expiry date, and one-tap ways to add the subscription to the app they use.
 
 It ships as one self-contained HTML file per design, with every style, script, font, and the QR code generator inlined, and a version of each design in every panel's own template language. A single command detects your panel, installs the page next to it, points the panel at it, and gives you a `row-template` manager for branding, updates, and rollback.
 
@@ -45,13 +45,13 @@ It ships as one self-contained HTML file per design, with every style, script, f
 
 - **Private by design.** The page your subscribers open makes no third-party requests. QR codes are generated on the page, and your branding is injected as text — never executed, never sent anywhere.
 - **Genuinely white-label.** Your service name, your support link, your logo. Nothing on the served page identifies Row-Template.
-- **Seventeen designs, one file each.** Pick the look that fits your service. Every design shares the same features, languages, and safety checks — on every supported panel.
+- **Nineteen designs, one file each.** Pick the look that fits your service. Every design shares the same features, languages, and safety checks — on every supported panel.
 - **Made for your subscribers.** Live usage and expiry, one-tap import into popular apps, and a searchable list of individual configurations for adding a single server by hand.
-- **Safe to operate.** Checksum-verified releases, transactional activation that restores the panel exactly if any step fails, and one-command rollback. It never patches your panel: on 3X-UI it changes one setting (`subThemeDir`), on PasarGuard it adds one marked block to `.env`, and on Rebecca it sets two fields of its subscription settings.
+- **Safe to operate.** Checksum-verified releases, transactional activation that restores the panel exactly if any step fails, and one-command rollback. It never patches your panel: on 3X-UI it changes one setting (`subThemeDir`), on PasarGuard and IDONT-PANEL it adds one marked block to `.env`, on Rebecca it sets two fields of its subscription settings, and on ov-panel it replaces one template file whose original is kept and restored.
 
 ## Designs
 
-Row-Template 1.4.0 ships seventeen designs. Row is the default.
+Row-Template 1.5.0 ships nineteen designs. Row is the default.
 
 <table>
   <tr>
@@ -78,18 +78,20 @@ Row-Template 1.4.0 ships seventeen designs. Row is the default.
   <tr>
     <td align="center"><img src="docs/public/previews/meter-mobile.webp" width="150" alt="Meter"><br><sub>Meter</sub></td>
     <td align="center"><img src="docs/public/previews/notebook-mobile.webp" width="150" alt="Notebook"><br><sub>Notebook</sub></td>
+    <td align="center"><img src="docs/public/previews/superr-mobile.webp" width="150" alt="Superr"><br><sub>Superr</sub></td>
+    <td align="center"><img src="docs/public/previews/dot-mobile.webp" width="150" alt="Dot"><br><sub>Dot</sub></td>
   </tr>
 </table>
 
 <sub>Previews are rendered from the project's own placeholder data. Desktop and mobile previews of every design are in the <a href="https://iitzseridev.github.io/Row-Template/templates/">template gallery</a>.</sub>
 
-Choose a design during a fresh interactive install, set `RT_TEMPLATE` for a scripted one, or change it later from the manager (**Reconfigure branding → Template**). Updates keep your choice. The `RT_TEMPLATE` values are `row`, `editorial`, `canvas`, `prism`, `terminal`, `pulse`, `brutal`, `arcade`, `sketch`, `signature`, `saffron`, `pulsenova`, `prismnova`, `terminalnova`, `arcadenova`, `meter`, and `notebook`.
+Choose a design during a fresh interactive install, set `RT_TEMPLATE` for a scripted one, or change it later from the manager (**Reconfigure branding → Template**). Updates keep your choice. The `RT_TEMPLATE` values are `row`, `editorial`, `canvas`, `prism`, `terminal`, `pulse`, `brutal`, `arcade`, `sketch`, `signature`, `saffron`, `pulsenova`, `prismnova`, `terminalnova`, `arcadenova`, `meter`, `notebook`, `superr`, and `dot`.
 
 ## Features
 
 **For your subscribers**
 
-- **Live status.** Plan state, traffic used and remaining, and expiry, refreshed from your panel while the page is visible — on 3X-UI, PasarGuard and Rebecca alike.
+- **Live status.** Plan state, traffic used and remaining, and expiry, refreshed from your panel while the page is visible — on 3X-UI, PasarGuard, Rebecca and IDONT-PANEL alike (ov-panel has no live endpoint, so its page shows the figures at render time).
 - **One-tap import** into popular apps, grouped by platform: v2rayNG, Happ and sing-box on Android; Streisand, V2Box and Shadowrocket on iOS; Clash Verge Rev, Mihomo Party and v2rayN on Windows; Clash Verge Rev, Streisand and V2Box on macOS. On PasarGuard, the applications you list in the panel (Settings → Subscription → Applications) take their place, with your descriptions and download links.
 - **Copy and QR.** Copy the subscription link or scan it as a QR code generated on the page.
 - **Configuration Explorer.** Every server on its own row, with a country flag or monogram and a protocol label (VLESS, VMess, Trojan, Shadowsocks, Hysteria/Hysteria2, WireGuard, AmneziaWG, Telegram MTProto), plus per-configuration QR and copy, and search for long lists. Flags are drawn by an embedded Twemoji font, so every country's flag shows on every platform — Windows included.
@@ -115,11 +117,12 @@ Choose a design during a fresh interactive install, set `RT_TEMPLATE` for a scri
 | [3X-UI](https://github.com/MHSanaei/3x-ui) (MHSanaei) | ✅ Supported | Requires version **>= 3.6.0** |
 | [PasarGuard](https://github.com/PasarGuard/panel) | ✅ Supported since 1.3.0 | PasarGuard **5.x** — the official Docker install or a source install (`pasarguard.service`) |
 | [Rebecca](https://github.com/rebeccapanel/Rebecca) | ✅ Supported since 1.3.0 | Rebecca **1.x**, the Go edition (Rebecca's binary install). Automatic activation with SQLite and `sqlite3`; with MySQL/MariaDB, one setting to enter in the dashboard. **Not supported:** the Docker image, which is still Rebecca 0.0.x (the Python edition) — the installer refuses it and changes nothing |
+| [ov-panel](https://github.com/primeZdev/ov-panel) (primeZdev) | ✅ Supported since 1.5.0 | OpenVPN-only panel, **ov-panel** (FastAPI + Jinja2, `ov-panel.service`). Activation replaces the one template the panel renders (`frontend/templates/subscription.html`) after saving the original, and restarts a running service. The panel has no live-status endpoint, so the page shows the figures the server rendered; OpenVPN download links are not drawn yet |
+| [IDONT-PANEL](https://github.com/durwinam/IDONT-PANEL) | ✅ Supported since 1.5.0 | A PasarGuard fork, installed under `/opt/idontpanel` (or `/opt/pasarguardpro`) with data in `/var/lib/idontpanel`. Same Jinja2 page context as PasarGuard, activated through its `.env` |
 
-The three panels use three different template engines — Go `html/template`, Jinja2 and pongo2 — so every design is built once per panel, and each version is tested by rendering it with that panel's real engine. The installer detects which panel is on the server; on a server with more than one, it asks (or reads `RT_PANEL`). **Supported** means all seven capabilities are present on that panel — detect, install, activate, verify, backup, restore and uninstall — and each one is exercised by the test suite. See [Compatibility](https://iitzseridev.github.io/Row-Template/compatibility/) for the details of each panel.
+The supported panels use three different template engines — Go `html/template` (3X-UI), Jinja2 (PasarGuard, IDONT-PANEL, ov-panel) and pongo2 (Rebecca) — so every design is built once per engine, and each version is tested by rendering it with that panel's real engine. The installer detects which panel is on the server; on a server with more than one, it asks (or reads `RT_PANEL`). **Supported** means all seven capabilities are present on that panel — detect, install, activate, verify, backup, restore and uninstall — and each one is exercised by the test suite. See [Compatibility](https://iitzseridev.github.io/Row-Template/compatibility/) for the details of each panel.
 
-**Limitations in 1.4.0:**
-
+**Limitations in 1.5.0:**
 - **Rebecca's Docker image is refused.** It is still 0.0.x, the Python edition; install Rebecca 1.x with its binary installer (`rebecca-binary.sh`).
 - **One setting by hand** when automatic activation is not possible: 3X-UI without `sqlite3`, and Rebecca on MySQL/MariaDB or without `sqlite3`.
 - **Panel settings still take precedence** on PasarGuard and Rebecca: an admin's own subscription template, and PasarGuard's **disable subscription template** setting. `row-template verify` reports both.
@@ -127,6 +130,8 @@ The three panels use three different template engines — Go `html/template`, Ji
 - **PasarGuard application icons are not shown.** The page loads nothing from another site, so an icon address set in the panel is not used.
 - **Flags come from a code or an emoji, never from a name.** An ISO 3166-1 alpha-2 code in the node name (`TR | Istanbul`, `RU-01`, `GB-LON-1`, `DE`) draws that country's flag, as does a flag emoji. Country *names* and *city names* (`Turkey - Istanbul`, `Finland Helsinki`) are **not** inferred and keep the monogram.
 - **One panel per server.** An installation serves the panel it was installed for; to serve a different one, run `row-template uninstall` first.
+- **ov-panel has no live refresh**, and its **OpenVPN download links are not drawn yet**: the page shows the figures the panel rendered and the panel carries no `/info` endpoint to refresh them from.
+- **Ovira is detected only.** Its subscription page is compiled into the panel and cannot be replaced; the installer refuses it and changes nothing.
 
 ## Architecture
 
@@ -134,7 +139,7 @@ The three panels use three different template engines — Go `html/template`, Ji
 flowchart TB
   subgraph build ["Build and release"]
     direction LR
-    SRC["src/<br/>runtime, styles, locales,<br/>17 design layouts"] --> BUILD["tools/build.mjs"]
+    SRC["src/<br/>runtime, styles, locales,<br/>19 design layouts"] --> BUILD["tools/build.mjs"]
     BUILD --> ART["One self-contained<br/>HTML file per design,<br/>per panel"]
     ART --> REL["tools/make-release.sh<br/>tarball + SHA256SUMS"]
   end
@@ -145,7 +150,7 @@ flowchart TB
   end
   build -- "GitHub Releases" --> host
   host -- "serves the page" --> BROWSER["Subscriber's browser"]
-  BROWSER -. "live status: ?format=info (3X-UI), /info (PasarGuard, Rebecca)" .-> host
+  BROWSER -. "live status: ?format=info (3X-UI), /info (PasarGuard, Rebecca, IDONT-PANEL)" .-> host
 ```
 
 - **One file per design.** `tools/build.mjs` inlines the shared runtime, the translations, the fonts, and the QR generator into a design's layout, and refuses a layout that is missing any hook the runtime needs. `tools/verify.mjs` then rejects an artifact that loads anything remote or carries a forbidden construct.
@@ -165,7 +170,7 @@ flowchart TB
 
 > **Recommended OS: Ubuntu 24.04 LTS (x86_64).** Other modern Linux distributions may work but have not had the same validation coverage.
 
-**Requirements:** a server running 3X-UI **>= 3.6.0**, PasarGuard **5.x**, or Rebecca **1.x** (its binary install; the 0.0.x Docker image is not supported); root access to it; and `curl`, `tar`, and `sha256sum` (present on virtually all Linux systems). Automatic activation on 3X-UI and Rebecca also needs `sqlite3`.
+**Requirements:** a server running 3X-UI **>= 3.6.0**, PasarGuard **5.x**, Rebecca **1.x** (its binary install; the 0.0.x Docker image is not supported), ov-panel (primeZdev/ov-panel), or IDONT-PANEL; root access to it; and `curl`, `tar`, and `sha256sum` (present on virtually all Linux systems). Automatic activation on 3X-UI and Rebecca also needs `sqlite3`.
 
 Run as **root** on the server that hosts your panel:
 
@@ -177,7 +182,7 @@ The installer:
 
 1. Downloads the latest stable release from GitHub.
 2. Verifies its SHA-256 checksum (mandatory — no bypass).
-3. Detects your panel, extracts the release safely and installs to `/etc/3x-ui/sub_templates/row-template` (3X-UI) or `/etc/row-template` (PasarGuard, Rebecca).
+3. Detects your panel, extracts the release safely and installs to `/etc/3x-ui/sub_templates/row-template` (3X-UI) or `/etc/row-template` (PasarGuard, Rebecca, IDONT-PANEL, ov-panel).
 4. On a fresh install, offers the design chooser (Enter keeps Row).
 5. Prompts for your branding (service name, support link, logo — all optional).
 6. Generates and validates the page, then activates it in the panel where possible.
@@ -188,7 +193,7 @@ To choose a design without the chooser, for example in a script:
 RT_TEMPLATE=editorial bash <(curl -fsSL https://github.com/iitzSeriZdev/Row-Template/releases/latest/download/install.sh)
 ```
 
-On a server that runs more than one supported panel, the installer asks which one to serve. A scripted (non-interactive) fresh install on such a server **must** name it with `RT_PANEL` (`3xui`, `pasarguard` or `rebecca`); without it, the installer stops before changing anything:
+On a server that runs more than one supported panel, the installer asks which one to serve. A scripted (non-interactive) fresh install on such a server **must** name it with `RT_PANEL` (`3xui`, `pasarguard`, `rebecca`, `openvpn` or `idont`); without it, the installer stops before changing anything:
 
 ```bash
 RT_PANEL=pasarguard bash <(curl -fsSL https://github.com/iitzSeriZdev/Row-Template/releases/latest/download/install.sh)
@@ -242,6 +247,12 @@ PasarGuard reads `.env` at start-up, so a running panel is restarted once. None 
 - **Manual** with MySQL/MariaDB (or without `sqlite3`): the page is still placed; in the Rebecca dashboard open **Settings → Subscription → Templates** and set **Subscription page template** to `row-template/index.html` and **Custom templates directory** to `/var/lib/rebecca/templates`.
 
 Row-Template supports Rebecca **1.x**, the Go edition, which Rebecca publishes for its binary install (`rebecca-binary.sh`). Docker Hub's `rebeccapanel/rebecca` image is still the 0.0.x Python edition, which cannot render this page; the installer refuses it and changes nothing. Install Rebecca 1.x with Rebecca's own binary installer (`rebecca-binary.sh`) to use Row-Template.
+
+**ov-panel.** The OpenVPN-only panel (FastAPI + Jinja2, `ov-panel.service` in `/opt/ov-panel`) renders exactly one template, `frontend/templates/subscription.html`. The generated page replaces that file atomically; the original is saved under the Row-Template state directory (never inside the panel tree), a running service is restarted once, and rollback or uninstall restores the original while it is still byte-identical to the saved copy. The panel has no live-status endpoint, so the page shows the figures the server rendered.
+
+**IDONT-PANEL.** A PasarGuard fork under `/opt/idontpanel` (legacy `/opt/pasarguardpro`), data in `/var/lib/idontpanel`. The page is placed at `<templates>/row-template/index.html` and selected by a marked block appended to the panel's `.env` (`CUSTOM_TEMPLATES_DIRECTORY`, `SUBSCRIPTION_PAGE_TEMPLATE`), as on PasarGuard; a running panel is restarted once, and uninstall removes the block and returns `.env` to its exact previous bytes. Live status refreshes from `/<token>/info` like PasarGuard.
+
+**Ovira.** Detected only: its subscription page is compiled into the closed-source binary and cannot be replaced, so the installer refuses it and changes nothing.
 
 ## Usage
 

@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="en" dir="ltr" data-theme="dark" data-template="__TEMPLATE_ID__">
+<html lang="en" dir="ltr" data-theme="light" data-template="__TEMPLATE_ID__">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#0B0B0C" id="meta-theme-color">
+<meta name="theme-color" content="#FBFAF7" id="meta-theme-color">
 <link rel="icon" href="data:,">
 <title>{{ if .subTitle }}{{ .subTitle }}{{ else }}Subscription{{ end }}</title>
 <style>/*__STYLES__*/</style>
@@ -48,20 +48,20 @@
 
 <div id="links-source" hidden>{{ range .links }}<span>{{ . }}</span>{{ end }}</div>
 
-<div class="page">
+<div class="board">
 
-  <header class="head">
-    <div class="head-brand">
+  <header class="stripe">
+    <div class="stripe-brand">
       <span class="brand-mark" id="brand-mark" aria-hidden="true"></span>
       <h1 class="brand-name"><bdi id="brand-name"></bdi></h1>
     </div>
-    <div class="head-state">
+    <div class="stripe-state">
       <span class="pill" id="state-pill" data-state="{{ if .enabled }}active{{ else }}disabled{{ end }}">
         <span class="dot" aria-hidden="true"></span><span id="state-label">{{ if .enabled }}Enabled{{ else }}Disabled{{ end }}</span>
       </span>
       <span class="live-state js-only" id="live-state"></span>
     </div>
-    <div class="head-controls js-only">
+    <div class="stripe-controls js-only">
       <div class="menu-wrap">
         <button type="button" class="ctl" id="lang-trigger" aria-haspopup="true" aria-expanded="false">
           <span id="lang-code">EN</span><svg class="icon icon-chevron" aria-hidden="true"><use href="#i-chevron"/></svg>
@@ -79,23 +79,23 @@
 
   <main id="main">
 
-    <section class="status" aria-labelledby="status-heading">
-      <div class="status-head">
+    <section class="poster" aria-labelledby="status-heading">
+      <div class="poster-anchor">
         <h2 class="label" id="status-heading">Subscription status</h2>
         <div id="plan-slot">{{ if .subTitle }}<span class="plan-label"><bdi>{{ .subTitle }}</bdi></span>{{ end }}</div>
       </div>
-      <div class="readout">
+      <div class="poster-body">
         <p class="figure" id="traffic-value"><span class="ltr">{{ .used }}</span></p>
         <p class="caption" id="traffic-caption">{{ if eq .totalByte 0 }}used{{ else }}used of <span class="ltr">{{ .total }}</span>{{ end }}</p>
         <div id="bar-slot"></div>
         <p class="caption" id="traffic-trailing">{{ if .remained }}<span class="ltr">{{ .remained }}</span> remaining{{ end }}</p>
       </div>
-      <div class="facts">
+      <div class="poster-aside">
         <p class="figure-sm" id="expiry-value">{{ if eq .expire 0 }}Never expires{{ else if lt .expire 0 }}Starts on first connection{{ else }}&#8212;{{ end }}</p>
         <p class="caption" id="expiry-caption"></p>
         <span class="stamp js-only" id="updated-slot"></span>
       </div>
-      <div class="status-actions js-only">
+      <div class="poster-actions js-only">
         <button type="button" class="btn btn-primary" id="copy-btn">
           <svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span class="btn-swap"><span class="swap-live" id="copy-btn-label">Copy subscription</span><span class="swap-done" id="copy-btn-done">Copied</span></span>
         </button>
@@ -105,8 +105,8 @@
       </div>
     </section>
 
-    <section class="list js-only" id="explorer" hidden aria-labelledby="explorer-title">
-      <div class="list-head">
+    <section class="rows js-only" id="explorer" hidden aria-labelledby="explorer-title">
+      <div class="rows-head">
         <h2 class="label" id="explorer-title">Configurations</h2>
         <span class="count mono" id="explorer-count" aria-hidden="true"></span>
       </div>
@@ -123,14 +123,14 @@
       <p class="caption empty" id="explorer-empty" role="status" hidden></p>
     </section>
 
-    <section class="control js-only" id="connect" aria-labelledby="connect-title">
+    <section class="switchboard js-only" id="connect" aria-labelledby="connect-title">
       <h2 class="label" id="connect-title">Connect</h2>
       <div class="modes" role="tablist" aria-labelledby="connect-title" id="platform-tabs"></div>
       <div id="client-list" role="tabpanel"></div>
       <p class="caption" id="connect-hint"></p>
     </section>
 
-    <footer class="notice">
+    <footer class="colophon">
       <noscript>
         <div class="announce">
           <div class="announce-head"><h2 class="label">Your subscription link</h2></div>

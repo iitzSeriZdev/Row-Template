@@ -286,7 +286,7 @@ rt_panel_pasarguard_shell_ok() {
   # the context prelude and the autoescape block. A shell from a release before
   # 1.3.0 has neither -- it would render empty and unescaped -- and is refused.
   local f="$1"
-  rt_validate_template "$f" >/dev/null 2>&1 || return 1
+  if [ "${RT_SKIP_VALIDATE:-}" != 1 ]; then rt_validate_template "$f" >/dev/null 2>&1 || return 1; fi
   LC_ALL=C grep -Fq 'Row-Template -> PasarGuard page context' "$f" 2>/dev/null || return 1
   LC_ALL=C grep -Fq '{%- autoescape true -%}' "$f" 2>/dev/null || return 1
   LC_ALL=C grep -Fq '{%- endautoescape %}' "$f" 2>/dev/null || return 1

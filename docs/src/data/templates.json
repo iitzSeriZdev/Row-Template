@@ -1,13 +1,13 @@
 {
   "_comment": "Shared template gallery data. Facts are read from source (tools/templates.mjs, each template's tokens.css, and the build). Only the per-locale description prose is authored. Enum values are keyed so the gallery can render translated labels without duplicating structure.",
   "meta": {
-    "count": 17,
+    "count": 19,
     "default": "row",
-    "ceiling": "204800 bytes",
+    "ceiling": "286720 bytes",
     "shared": [
       "One self-contained artifact — CSS, JavaScript, fonts and the QR generator are inlined.",
       "The same shared runtime; a template is a layout and a stylesheet set, never a fork of the logic.",
-      "The same data — status, traffic, expiry, configurations and clients are identical across all seventeen.",
+      "The same data — status, traffic, expiry, configurations and clients are identical across all nineteen.",
       "Full right-to-left support for Persian and Arabic.",
       "Dark and light themes.",
       "79 required hooks, exactly three scripts, and a byte lock pinning the artifact to an exact size and SHA-256."
@@ -24,9 +24,9 @@
       "radius": "square",
       "measure": "medium",
       "description": {
-        "en": "A single-column information system. Hierarchy comes from the type scale and from rules rather than from containers — the page is almost entirely type, whitespace and hairlines.",
-        "fa": "یک سیستم اطلاعاتی تک‌ستونی. سلسله‌مراتب از مقیاس تایپ و خطوط می‌آید، نه از کادرها — صفحه تقریباً به‌تمامی تایپ، فضای سفید و خطوط نازک است.",
-        "ar": "نظام معلوماتي بعمود واحد. تأتي الهرمية من مقياس الخطوط والخطوط الفاصلة لا من الحاويات — الصفحة تكاد تكون خطوطًا ومساحات بيضاء بالكامل."
+        "en": "A single-column information system. Cool paper, graphite ink and one cobalt accent; hairline sections and a ledger-row gauge carry the hierarchy, with zero decoration.",
+        "fa": "یک سیستم اطلاعاتی تک‌ستونی. کاغذ سرد، جوهر گرافیتی و یک لهجهٔ کبالت؛ بخش‌های مویی و سنجهٔ ردیف‌دفتری سلسله‌مراتب را می‌سازند، بی هیچ تزئینی.",
+        "ar": "نظام معلوماتي بعمود واحد: ورق بارد، حبر غرافيتي ولمسة كوبالت واحدة؛ الفواصل الشعرية ومقياس صف الدفتر يحملان الهرمية بلا أي زخرفة."
       }
     },
     {
@@ -39,9 +39,9 @@
       "radius": "square",
       "measure": "narrow",
       "description": {
-        "en": "A modern technical publication. Measured columns and a magazine rhythm put reading first, with generous leading and a narrow measure.",
-        "fa": "یک نشریهٔ فنی مدرن. ستون‌های سنجیده و ریتم مجله‌ای، خواندن را در اولویت می‌گذارند؛ با فاصلهٔ خطوط باز و عرض متن باریک.",
-        "ar": "منشور تقني حديث. أعمدة محسوبة وإيقاع مجلة يضعان القراءة أولًا، بتباعد أسطر واسع وعرض نص ضيق."
+        "en": "A printed journal in ink and cream: serif masthead, hairline rules, a folio rail that numbers the configuration rows, and colour only in the vermilion front-page rule. Light is newsprint; dark is a letterpress night edition.",
+        "fa": "مجله‌ای چاپی به رنگ مرکب و کرم: سرلوحهٔ سریف، خطوط مویی، ریل شمارهٔ صفحه که ردیف‌های پیکربندی را شماره می‌زند، و رنگ فقط در خط شنگرف صفحهٔ اول. روشن کاغذ خبری است؛ تیره چاپ شبانهٔ لترپرس.",
+        "ar": "مجلة مطبوعة بالحبر والكريمي: ترويسة بخط السيريف، خطوط شعرية، شريط ترقيم يرقّم صفوف الإعداد، ولون لا يظهر إلا في خط القرمزي. الفاتح ورق صحفي، والداكن طبعة ليلية."
       }
     },
     {
@@ -54,9 +54,9 @@
       "radius": "soft",
       "measure": "narrow",
       "description": {
-        "en": "A calm, airy layout built on generous space and light separation. Sections are told apart by distance rather than by dividers.",
-        "fa": "چیدمانی آرام و باز، بر پایهٔ فضای فراوان و جداسازی سبک. بخش‌ها با فاصله از هم جدا می‌شوند، نه با جداکننده.",
-        "ar": "تخطيط هادئ ومتنفّس مبني على مساحات واسعة وفصل خفيف. تتميّز الأقسام بالمسافة لا بالفوارز."
+        "en": "A painter’s canvas: warm gallery white, generous air, a single violet sweep as the accent, sections told apart by distance alone with nothing boxed, a huge light figure and a full-width soft slab gauge.",
+        "fa": "بوم نقاشی: سفید گالری، هوای باز، یک جاروی بنفش به‌عنوان لهجه؛ بخش‌ها تنها با فاصله از هم جدا می‌شوند و هیچ‌چیز کادر ندارد؛ عددی بسیار بزرگ و سبک و سنجه‌ای تخت در تمام عرض.",
+        "ar": "لوحة فنان: أبيض غاليري دافئ، فسحة واسعة، جرفة بنفسجية واحدة لمسةً؛ الأقسام يفصلها البعد وحده ولا شيء مؤطّر، ورقم ضخم خفيف ومقياس مسطّح بعرض كامل."
       }
     },
     {
@@ -69,9 +69,9 @@
       "radius": "square",
       "measure": "wide",
       "description": {
-        "en": "A faceted information sheet. Each record is cut into aligned facets — marker, identity, commands — so the eye can scan a single column of each.",
-        "fa": "یک برگهٔ اطلاعاتی چندوجهی. هر رکورد به وجه‌های هم‌تراز بریده می‌شود — نشان، هویت، فرمان‌ها — تا چشم بتواند هر ستون را جداگانه اسکن کند.",
-        "ar": "ورقة معلوماتية متعددة الأوجه. تُقطَّع كل سجلة إلى أوجه متوازية — العلامة والهوية والأوامر — ليتمكّن البصر من مسح كل عمود على حدة."
+        "en": "One light split into colour: a spectrum hairline on the edge of every panel, a near-black carbon ground, and a large figure whose top half is a spectrum gradient. Everything else is razor-thin monochrome — colour is a scale, never decoration.",
+        "fa": "نوری که به رنگ شکافته می‌شود: خط مویی طیف بر لبهٔ هر پنل، زمینهٔ کربنی نزدیک به سیاه، و عددی بزرگ که نیمهٔ بالایی‌اش طیف رنگ است. باقی همه تک‌رنگِ تیغ‌گونه است — رنگ مقیاس است، نه تزئین.",
+        "ar": "ضوء واحد يتفرّع لونًا: خط شعري طيفي على حافة كل لوحة، أرض كربونية شبه سوداء، ورقم كبير نصفه العلوي تدرّج طيفي. وما عدا ذلك أحادي اللون رفيع كالشفر — اللون مقياس لا زخرفة."
       }
     },
     {
@@ -84,9 +84,9 @@
       "radius": "square",
       "measure": "narrow",
       "description": {
-        "en": "A text session sheet — monospaced, rule-divided and quietly technical. It reads like a well-formatted terminal transcript.",
-        "fa": "یک برگهٔ نشست متنی — مونواسپیس، جداشده با خط و آرام و فنی. مثل یک خروجی ترمینال خوش‌قالب خوانده می‌شود.",
-        "ar": "ورقة جلسة نصية — بخط ثابت العرض، مقسّمة بخطوط، وتقنية بهدوء. تُقرأ كنص طرفية منسّق جيدًا."
+        "en": "A monospace console: one amber phosphor accent on ink-black, square corners, bracketed status, a cursor block pulsing in the live dot and a scanline gauge. Light is a paper terminal — green-black type on a warm sheet.",
+        "fa": "کنسول تک‌فاصله: یک لهجهٔ کهربایی فسفری روی سیاهِ مرکب، گوشه‌های تیز، وضعیت میان قلاب، بلوک نشانگری که در نقطهٔ زنده می‌تپد و سنجهٔ خط‌اسکن. روشن، ترمینال کاغذی است.",
+        "ar": "طرفية أحادية العرض: لمسة كهرمانية فسفورية على أسود الحبر، زوايا حادة، حالة بين قوسين، مؤشّر يومض في النقطة الحية ومقياس بخطوط المسح. الفاتح طرفية ورقية."
       }
     },
     {
@@ -96,12 +96,12 @@
       "composition": "status-led",
       "density": "compact",
       "grouping": "bands",
-      "radius": "square",
+      "radius": "soft",
       "measure": "wide",
       "description": {
-        "en": "A signal-flow layout. The status reads as a live channel, with the traffic readout as the anchor and the remaining facts arranged around it.",
-        "fa": "چیدمانی بر پایهٔ جریان سیگنال. وضعیت مثل یک کانال زنده خوانده می‌شود؛ مصرف لنگر صفحه است و بقیهٔ اطلاعات حول آن چیده می‌شوند.",
-        "ar": "تخطيط لتدفّق الإشارة. تُقرأ الحالة كقناة حيّة، ويشكّل الاستهلاك مرتكز الصفحة وتُرتَّب حوله بقية المعلومات."
+        "en": "A dark instrument: deep night ground, one vermilion arterial accent, a heartbeat trace on the status line and a gauge that glows from the left. A floating pill header, hairline separators and a big light figure with tabular digits.",
+        "fa": "ابزاری تیره: زمینهٔ شب عمیق، یک لهجهٔ شنگرفی شریانی، رد ضربان روی خط وضعیت و سنجه‌ای که از چپ می‌درخشد. سربرگ قرصی شناور، جداکننده‌های مویی و عددی بزرگ و سبک با رقم‌های جدولی.",
+        "ar": "أداة داكنة: أرض ليل عميق، لمسة قرمزية شريانية، أثر نبض على سطر الحالة ومقياس يتوهّج من اليسار. ترويسة كبسولية عائمة وفواصل شعرية ورقم كبير خفيف بأرقام جدولية."
       }
     },
     {
@@ -159,9 +159,9 @@
       "radius": "soft",
       "measure": "medium",
       "description": {
-        "en": "A premium service dossier. The document is held by rules, measure and negative space; sections sit in their own columns rather than in frames.",
-        "fa": "یک پروندهٔ خدمات ممتاز. سند با خط، عرض متن و فضای منفی نگه‌داشته می‌شود؛ بخش‌ها در ستون‌های خودشان می‌نشینند، نه در قاب.",
-        "ar": "ملف خدمة متميّز. يُمسك المستند بالخطوط وعرض النص والمساحة السالبة؛ وتستقرّ الأقسام في أعمدتها لا في إطارات."
+        "en": "A notarised document: ivory stock, a mixed-case serif wordmark, a wax-gold seal on the brand mark, hairline rules and a signature-style date line. Buttons are inked in near-black; the single gold stroke is the gauge.",
+        "fa": "سندی رسمی: کاغذ عاجی، نشان سریف با حروف بزرگ و کوچک، مهر طلاییِ موم بر نشان برند، خطوط مویی و سطر تاریخ به سبک امضا. دکمه‌ها به رنگ مرکب تیره‌اند؛ تنها ضربهٔ طلایی، سنجه است.",
+        "ar": "وثيقة موثَّقة: ورق عاجي، شعار بخط سيريف مختلط، ختم ذهبي شمعي على علامة البراند، خطوط شعرية وسطر تاريخ بأسلوب التوقيع. الأزرار بحبر داكن، والضربة الذهبية الوحيدة هي المقياس."
       }
     },
     {
@@ -174,9 +174,9 @@
       "radius": "soft",
       "measure": "narrow",
       "description": {
-        "en": "A narrow, warm, centred column. The whole page is a single measured reading column with soft separation between sections.",
-        "fa": "ستونی باریک، گرم و وسط‌چین. کل صفحه یک ستون خوانای سنجیده است با جداسازی نرم میان بخش‌ها.",
-        "ar": "عمود ضيّق ودافئ ومتوسّط. الصفحة بأكملها عمود قراءة واحد محسوب، مع فصل ناعم بين الأقسام."
+        "en": "A spice-market ledger: saffron-drenched warm paper, deep henna ink, a fat marker-caps label and a dark-saffron filled bar with a round knob. Rounded tiles for the configurations, stacked pills for platforms.",
+        "fa": "دفتر بازاری ادویه: کاغذ گرمِ آغشته به زعفران، مرکب حنای تیره، برچسب درشتِ ماژیکی و میلهٔ زعفرانی پرشده با دستهٔ گرد. کاشی‌های گرد برای پیکربندی‌ها و قرص‌های روی‌هم برای پلتفرم‌ها.",
+        "ar": "دفتر سوق التوابل: ورق دافئ مشبّع بالزعفران، حبر حنّاء داكن، وسام ماكر عريض وشريط زعفراني ممتلئ بمقبض دائري. مربعات مستديرة للإعدادات وكبسولات متراكبة للمنصّات."
       }
     },
     {
@@ -187,11 +187,11 @@
       "density": "spacious",
       "grouping": "cards",
       "radius": "soft",
-      "measure": "narrow",
+      "measure": "wide",
       "description": {
-        "en": "The Nova-era dashboard: rounded cards, a modern instrument panel, and the status presented as a set of discrete readings.",
-        "fa": "داشبورد دورهٔ Nova: کارت‌های گرد، یک پنل ابزار مدرن، و وضعیتی که به‌صورت مجموعه‌ای از خوانش‌های جداگانه ارائه می‌شود.",
-        "ar": "لوحة عصر Nova: بطاقات مستديرة ولوحة أدوات حديثة، مع تقديم الحالة كمجموعة قراءات منفصلة."
+        "en": "Pulse’s neon sibling: a naval night field, a bi-colour cyan-to-violet sweep, a full-bleed glowing call to action and a ring gauge with a comet-bright segment. Cards get a faint gradient hairline.",
+        "fa": "خواهر نئونی Pulse: میدان شبِ دریایی، جاروی دو‌رنگ فیروزه‌ای تا بنفش، فراخوان تمام‌عرض درخشان و سنجهٔ حلقه‌ای با بخشِ دمِ‌ستاره‌ای. کارت‌ها خط موییِ گرادیانی کم‌رنگ دارند.",
+        "ar": "الشقيقة النيونية لـ Pulse: حقل ليل بحري، جرفة ثنائية اللون من السماوي إلى البنفسجي، زر دعوة متوهّج بعرض كامل ومقياس حلقي بقطاع متوهّج كالمذنّب. للبطاقات خط شعري متدرّج خافت."
       }
     },
     {
@@ -204,9 +204,9 @@
       "radius": "soft",
       "measure": "wide",
       "description": {
-        "en": "The Nova-era console: dense, structured and information-forward, with the record presented as a compact instrument readout.",
-        "fa": "کنسول دورهٔ Nova: متراکم، ساخت‌یافته و اطلاعات‌محور، با رکوردی که به‌صورت یک خوانش فشردهٔ ابزاری ارائه می‌شود.",
-        "ar": "طرفية عصر Nova: كثيفة ومنظّمة ومتقدّمة معلوماتيًا، مع تقديم السجلة كقراءة أداة مضغوطة."
+        "en": "Prism’s dark sibling rebuilt as a bento dashboard: a tall status card on the left with an indigo-to-teal hairline, a two-column card grid of configurations and a wide connect tray below, on a near-black indigo field.",
+        "fa": "خواهر تیرهٔ Prism که به داشبورد بنتو بازسازی شده: کارت بلند وضعیت در سمت چپ با خط مویی نیلی تا سبزآبی، شبکهٔ دو‌ستونی کارت‌های پیکربندی و سینی پهن اتصال زیر آن، بر زمینهٔ نیلیِ نزدیک به سیاه.",
+        "ar": "الشقيقة الداكنة لـ Prism مُعاد بناؤها لوحة بينتو: بطاقة حالة طويلة يسارًا بخط شعري نيلي إلى فيروزي، شبكة بطاقتين للإعدادات، وصينية اتصال عريضة أسفلها، على حقل نيلي شبه أسود."
       }
     },
     {
@@ -219,9 +219,9 @@
       "radius": "square",
       "measure": "narrow",
       "description": {
-        "en": "The Nova-era console in monospace. Narrow, technical and rule-divided, with the Nova visual language applied to a text-led structure.",
-        "fa": "کنسول دورهٔ Nova در قالب مونواسپیس. باریک، فنی و جداشده با خط، با زبان بصری Nova روی ساختاری متن‌محور.",
-        "ar": "طرفية عصر Nova بخط ثابت العرض. ضيّقة وتقنية ومقسّمة بخطوط، مع تطبيق لغة Nova البصرية على بنية نصّية."
+        "en": "The console rethought as a light IDE: a green live wire, a status rail across the top of the hero with the copy/QR split as a connected button bar, and a left-docked connect rail on desktop — on cream terminal stock.",
+        "fa": "کنسولی که به‌عنوان یک IDE روشن بازاندیشی شده: سیم سبز زنده، ریلی از وضعیت بر بالای قهرمان با دکمه‌های کپی/QR در یک نوار پیوسته، و ریل اتصالِ چپ‌چین در دسکتاپ — بر کاغذ کرمی ترمینال.",
+        "ar": "الطرفية مُعاد تصوّرها كـ IDE فاتح: سلك أخضر حي، شريط حالة فوق الواجهة مع زرّي النسخ/QR كشريط متصل، وريل اتصال يساري على سطح المكتب — على ورق طرفية كريمي."
       }
     },
     {
@@ -234,9 +234,9 @@
       "radius": "soft",
       "measure": "wide",
       "description": {
-        "en": "The Nova-era cabinet: a framed screen with a cartridge rail, giving the page a contained, console-like presentation.",
-        "fa": "کابینت دورهٔ Nova: صفحه‌ای قاب‌دار با ریل کارتریج، که به صفحه ارائه‌ای محصور و کنسول‌گونه می‌دهد.",
-        "ar": "خزانة عصر Nova: شاشة مؤطَّرة مع سكة خراطيش، تمنح الصفحة عرضًا محصورًا يشبه وحدات التحكم."
+        "en": "Arcade’s pairing rebuilt as a framed machine: a slab-grey chassis with inset bezels, bevelled cards, a magenta LED accent and a segmented gauge. Not pixel fonts — a chunky sans and mono; light is the cabinet’s daylight finish.",
+        "fa": "جفتِ Arcade به‌صورت یک دستگاه قاب‌دار بازسازی شده: شاسی خاکستریِ تخته‌ای با حاشیه‌های فرورفته، کارت‌های پخ‌دار، لهجهٔ LED سرخابی و سنجهٔ بخش‌بخش. بدون فونت پیکسلی — سانس درشت و مونو؛ روشن، پرداخت روزانهٔ کابینت است.",
+        "ar": "ثنائية Arcade أُعيد بناؤها كجهاز مؤطّر: هيكل رمادي بلاطي بحواف غائرة، بطاقات مشطوفة، لمسة LED أرجوانية ومقياس مقسّم. بلا خطوط بكسلية — سانس ثقيل ومونو؛ الفاتح تشطيب الكابينة النهاري."
       }
     },
     {
@@ -267,6 +267,36 @@
         "en": "A page from a dotted notebook. Hand-inked cards with uneven corners, sticky-note accents and margin doodles, kept to a narrow reading column.",
         "fa": "صفحه‌ای از یک دفترچهٔ نقطه‌دار. کارت‌هایی با جوهر دست‌کشیده و گوشه‌های ناهموار، تأکیدهایی به شکل یادداشت چسبان و طرح‌های حاشیه، در یک ستون خواندن باریک.",
         "ar": "صفحة من دفتر منقّط. بطاقات بحبر مرسوم باليد وزوايا غير متساوية، ولمسات تشبه الملاحظات اللاصقة، ورسوم في الهوامش، ضمن عمود قراءة ضيق."
+      }
+    },
+    {
+      "id": "superr",
+      "name": "Superr",
+      "family": "single-column",
+      "composition": "card-led",
+      "density": "comfortable",
+      "grouping": "cards",
+      "radius": "soft",
+      "measure": "narrow",
+      "description": {
+        "en": "A cream-paper page with a hand-drawn marker accent: a warm paper surface, orange marker strokes, coin-stamp stickers and a rounded stamp label — playful and personal.",
+        "fa": "صفحه‌ای از کاغذ کرم با لهجهٔ ماژیک دست‌کشیده: سطح کاغذ گرم، خطوط نارنجی ماژیک، برچسب‌های مهر سکه‌ای و یک برچسب گرد — بازیگوش و شخصی.",
+        "ar": "صفحة من ورق كريمي بلمسة قلم تحديد مرسومة يدويًا: سطح ورقي دافئ، خطوط برتقالية، ملصقات بطابع الختم، ووسم دائري — مرح وشخصي."
+      }
+    },
+    {
+      "id": "dot",
+      "name": "Dot",
+      "family": "dashboard",
+      "composition": "status-led",
+      "density": "comfortable",
+      "grouping": "cards",
+      "radius": "soft",
+      "measure": "medium",
+      "description": {
+        "en": "A grey-and-white dot-matrix sheet with one loud red block: soft pill cards, a big numeric hero, and a red status tile that cannot be missed.",
+        "fa": "برگه‌ای خاکستری و سفید با نقطه‌ماتریس و یک بلوک قرمز پرسروصدا: کارت‌های قرصی نرم، عدد قهرمان بزرگ، و کاشی وضعیت قرمز که نادیده‌ماندنی است.",
+        "ar": "ورقة رمادية وبيضاء بنمط نقاط المصفوفة مع بلوك أحمر صاخب: بطاقات دائرية ناعمة، رقم رئيسي كبير، ومربع حالة أحمر لا يفوت."
       }
     }
   ]

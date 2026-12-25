@@ -254,6 +254,10 @@ function renderBar(el, info, i18n) {
      from nothing once, so a document that never gets a frame — a background tab,
      a print — still shows the figure rather than an empty channel. */
   if (fill.style.inlineSize !== width) fill.style.inlineSize = width;
+  /* The same percentage as a number, for a template that draws its meter with
+     a custom property rather than a width (dot's ring gauge reads --pi). */
+  const pi = String(Math.round(barWidth(info.pct)));
+  if (track.style.getPropertyValue('--pi') !== pi) track.style.setProperty('--pi', pi);
   setText(row.lastElementChild, text);
 }
 

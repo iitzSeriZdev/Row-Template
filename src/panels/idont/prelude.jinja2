@@ -1,0 +1,102 @@
+{#- ==========================================================================
+  Row-Template -> IDONT PANEL page context.
+
+  IDONT PANEL (durwinam/IDONT-PANEL) is a PasarGuard fork. It renders its
+  subscription page with the same Jinja2 environment shape PasarGuard uses
+  (app/templates/__init__.py: Environment(FileSystemLoader(dirs),
+  autoescape=True), filters bytesformat / datetime / yaml / except / only,
+  global now() -> aware UTC datetime) and hands the template a context built
+  by _build_subscription_body_payload (app/operation/subscription.py):
+
+      { user, brand_name, links, announce, announce_url, apps }
+
+  `user` is SubscriptionUserResponse (app/models/user.py): id, username,
+  status (UserStatus enum: active, disabled, limited, expired, on_hold),
+  used_traffic, lifetime_used_traffic, created_at, edit_at, online_at,
+  data_limit, speed_limit_mbps, data_limit_reset_strategy,
+  on_hold_expire_duration, on_hold_timeout, group_ids, hwid_limit,
+  next_plan, group_names, ip. `admin`, `note`, `auto_delete_in_days`,
+  `subscription_url` and `proxy_settings` are exclude=True and never reach
+  the template. `brand_name` is the panel's own IDONTPANEL_BRAND_NAME custom
+  variable (operator-configured service name).
+
+  The Row layouts read 3X-UI's names (enabled, isOnline, downloadByte,
+  expire, ...). This prelude derives every one of them from IDONT's own
+  context, once, at the top of the page. tools/adapters/idont.mjs applies
+  the same rules to the same data.
+
+  Rules (tools/adapters/idont.mjs):
+    enabled       status != 'disabled'; on_hold, limited and expired are
+                  enabled (the page derives "expired"/"limited" from figures)
+    downloadByte  used_traffic, the panel's single combined counter
+    uploadByte    0, exactly as PasarGuard's subscription-userinfo header
+    totalByte     data_limit: None or <= 0 = unlimited = 0
+    expire        on_hold: negative on_hold_expire_duration when > 0, else
+                  unknown (outside the plausible range -> page reads unknown);
+                  otherwise epoch seconds; None = never = 0; an aware datetime
+                  is converted to epoch seconds
+    isOnline      online_at within 120 s of now() while enabled; an adapter
+                  window, never inferred from traffic
+    lastOnline    online_at in epoch milliseconds, empty when never seen
+    subUrl        '' -- subscription_url is excluded from the page context;
+                  the page uses its own URL, which IS the subscription URL
+    subTitle      brand_name (the operator's service name) when the panel
+                  supplies one, else user.username -- the same order as the
+                  panel's own page title: "{% if brand_name %}{{ brand_name }}
+                  . {% endif %}{{ user.username }} - Subscription Information"
+    support       the page context carries no admin contact row (admin is
+                  excluded), so subSupportUrl is empty and the support link
+                  built into the page stands. A panel value (admin.support_url)
+                  is not visible here, exactly as on PasarGuard
+    announce      announce, already formatted by the panel
+    links         links (share links for the browser; empty when the panel
+                  does not allow browser configuration for this subscriber)
+    subJsonUrl /
+    subClashUrl   empty: IDONT exposes no JSON/Clash subscription equivalent
+    datepicker    gregorian (Row's jalali toggle is client-side)
+
+  For src/panels/idont/extension.jinja2:
+    rt_announce_url  announce_url, the announcement's own address
+    rt_apps          apps, the operator's applications (when passed)
+  The subscriber's address (user.ip) is never read.
+
+  Values are escaped on output by the autoescape block that follows this
+  prelude; IDONT's environment is autoescape=True as well.
+========================================================================== -#}
+{%- set rt_status = user.status.value if user.status.value is defined else (user.status ~ '') -%}
+{%- set enabled = rt_status != 'disabled' -%}
+{%- set rt_seen = user.online_at if user.online_at else none -%}
+{%- set rt_age = (now() - rt_seen).total_seconds() if rt_seen else -1 -%}
+{%- set isOnline = enabled and (rt_seen is not none) and rt_age >= 0 and rt_age <= 120 -%}
+{%- set lastOnline = ((rt_seen.timestamp() * 1000) | int) if rt_seen else '' -%}
+{%- set downloadByte = (user.used_traffic or 0) | int -%}
+{%- set uploadByte = 0 -%}
+{%- set totalByte = (user.data_limit or 0) | int -%}
+{%- if rt_status == 'on_hold' and user.on_hold_expire_duration -%}
+{%- set expire = 0 - (user.on_hold_expire_duration | int) -%}
+{%- elif rt_status == 'on_hold' -%}
+{%- set expire = 9999999999 -%}
+{%- elif user.expire is number -%}
+{%- set expire = user.expire | int -%}
+{%- elif user.expire -%}
+{%- set expire = user.expire.timestamp() | int -%}
+{%- else -%}
+{%- set expire = 0 -%}
+{%- endif -%}
+{%- set rt_admin = user.admin if user.admin is defined and user.admin else none -%}
+{%- set rt_user = (user.username | string | trim) if user.username else '' -%}
+{%- set rt_brand = (brand_name | string | trim) if brand_name is defined and brand_name else '' -%}
+{%- set subTitle = rt_brand or rt_user -%}
+{%- set subUrl = '' -%}
+{%- set subJsonUrl = '' -%}
+{%- set subClashUrl = '' -%}
+{%- set subSupportUrl = (rt_admin.support_url | string | trim) if rt_admin and rt_admin.support_url else '' -%}
+{%- if subSupportUrl in ['https://t.me/', 'https://t.me', 'http://t.me/', 'http://t.me'] -%}{%- set subSupportUrl = '' -%}{%- endif -%}
+{%- set rt_announce_url = (announce_url | string | trim) if announce_url is defined and announce_url else '' -%}
+{%- set rt_apps = apps if apps is defined and apps else [] -%}
+{%- set datepicker = 'gregorian' -%}
+{%- set announce = announce or '' -%}
+{%- set links = links or [] -%}
+{%- set used = downloadByte | bytesformat -%}
+{%- set total = totalByte | bytesformat -%}
+{%- set remained = ((totalByte - downloadByte) | bytesformat) if totalByte > downloadByte else '' -%}

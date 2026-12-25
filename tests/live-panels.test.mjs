@@ -1,6 +1,6 @@
-/* Live refresh on PasarGuard and Rebecca (1.4.0).
+/* Live refresh on PasarGuard and Rebecca (1.4.0), IDONT-PANEL (1.5.0).
  *
- * Both panels serve the figures at /<token>/info, in their own vocabulary. The
+ * The panels serve the figures at /<token>/info, in their own vocabulary. The
  * runtime polls that address and translates the payload into the page's own
  * names; anything it does not recognise halts the poller as `unsupported`
  * rather than repainting the page with a guess (docs/design/LIVE-POLLING-AUDIT.md
@@ -108,6 +108,7 @@ test('a payload that is not the expected one is refused, never guessed', () => {
   ]) {
     assert.equal(fromPanel('pasarguard', bad, NOW), null, JSON.stringify(bad));
     assert.equal(fromPanel('rebecca', bad, NOW), null, JSON.stringify(bad));
+    assert.equal(fromPanel('idont', bad, NOW), null, JSON.stringify(bad));
   }
 });
 
@@ -139,7 +140,11 @@ function panelEnv(panel) {
   });
   return {
     poller, calls, seen,
-    fire() { const [id] = [...timers.keys()]; const t = timers.get(id); timers.delete(id); t.fn(); return flush(); },
+    fire() {
+      const id = [...timers.keys()][0];
+      if (id === undefined) return flush();   // nothing scheduled (e.g. a no-poll panel)
+      const t = timers.get(id); timers.delete(id); t.fn(); return flush();
+    },
     answer(body) {
       waiting.shift().resolve({ ok: true, status: 200, json: () => Promise.resolve(body) });
       return flush();
@@ -179,4 +184,56 @@ test('a 3X-UI page is untouched: ?format=info, and its own island shape', async 
   await e.answer({ enabled: true, isOnline: false, totalByte: 10, downloadByte: 5, uploadByte: 1, expire: 0 });
   await flush();
   assert.equal(e.seen.data[0].totalByte, 10, 'passed through as it came');
+});
+
+/* --- IDONT-PANEL (1.5.0): a PasarGuard fork, live-polled like PasarGuard,
+   but with its own on-hold column name. openvpn (ov-panel) has no /info
+   endpoint, so its poller must never issue a request at all. --- */
+
+test('IDONT-PANEL: the info address and the PasarGuard payload shape', async () => {
+  assert.equal(infoUrl('idont', '/sub/abc'), '/sub/abc/info');
+  assert.equal(infoUrl('idont', '/sub/abc/'), '/sub/abc/info');
+
+  const got = fromPanel('idont', PG, NOW);
+  assert.deepEqual(got, fromPanel('pasarguard', PG, NOW), 'same account payload, same figures');
+  const e = panelEnv('idont');
+  e.poller.start();
+  await e.fire();
+  assert.equal(e.calls[0].url, '/sub/tok123/info');
+  await e.answer({ ...PG, used_traffic: 42 });
+  await flush();
+  assert.equal(e.seen.data[0].downloadByte, 42);
+  assert.deepEqual(e.seen.stop, [], 'IDONT-PANEL is live-polled: the poller runs');
+});
+
+test('IDONT-PANEL: its own on-hold column (on_hold_expire_duration) is honoured', () => {
+  const hold = { ...PG, status: 'on_hold', expire: null, on_hold_expire_duration: 30 * 86400 };
+  const got = fromPanel('idont', hold, NOW);
+  assert.equal(got.expire, -30 * 86400, 'starts on first connection, valid 30 days');
+  assert.equal(expiry(normalize(got), NOW).kind, 'pending');
+  assert.equal(fromPanel('idont', { ...hold, on_hold_expire_duration: null }, NOW).expire, 9999999999,
+    'no duration: unknown expiry, as the shell renders it');
+  assert.equal(fromPanel('idont', PG, NOW).expire, fromPanel('pasarguard', PG, NOW).expire);
+});
+
+test('ov-panel (openvpn): no live poller is ever started -- no /info endpoint exists', async () => {
+  const e = panelEnv('openvpn');
+  e.poller.start();
+  assert.equal(e.calls.length, 0, 'start issues nothing');
+  await e.fire();   // nothing was scheduled: a no-op, not a failed poll
+  assert.equal(e.calls.length, 0, 'and no timer fires a request either');
+  assert.deepEqual(e.seen.data, []);
+  assert.deepEqual(e.seen.stop, [], 'it is not reported as a failed or unsupported poll');
+});
+
+test('readPanel recognises idont and openvpn, and nothing else', async () => {
+  const { readPanel } = await import('../src/scripts/model.js');
+  const el = (id) => ({ getAttribute: () => id, });
+  for (const id of ['pasarguard', 'rebecca', 'idont', 'openvpn']) {
+    assert.equal(readPanel({ getElementById: () => el(id) }).id, id);
+  }
+  for (const id of ['3xui', 'ovira', 'nonsense', '']) {
+    assert.equal(readPanel({ getElementById: () => el(id) }).id, '', `${id || '(empty)'} is not a panel page`);
+  }
+  assert.equal(readPanel({ getElementById: () => null }).id, '');
 });
