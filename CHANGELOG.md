@@ -26,6 +26,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   back to black; the dark theme now sets it, and the yellow-surface controls (quiet button,
   selected tab, open trigger) keep dark ink in both themes. **Superr**'s toast text now uses a
   fixed light colour instead of the theme background.
+- **Selected tabs, primary buttons and the brutal announcement banner.** The selected tab and
+  primary button now use the theme-aware ink/paper pair on **Brutal** (dark ink on light paper and
+  the reverse), pastel inactive tabs keep dark ink in both themes, and the announcement text
+  follows its yellow surface; **Superr**'s orange accent keeps the white label in light mode and
+  dark ink in dark mode.
 
 ## [1.5.0] - 2026-12-25
 
